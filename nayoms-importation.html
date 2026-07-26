@@ -345,6 +345,18 @@
   }
   .toast.show { opacity: 1; }
 
+  .admin-lock-overlay {
+    position: fixed; inset: 0; background: rgba(15, 30, 60, 0.78);
+    display: none; align-items: center; justify-content: center; z-index: 1000;
+    padding: 20px;
+  }
+  .admin-lock-overlay.open { display: flex; }
+  .admin-lock-card {
+    background: var(--white); border-radius: 16px; width: min(420px, 100%);
+    padding: 28px; box-shadow: var(--shadow);
+  }
+  .admin-lock-card .section-sub { margin-bottom: 16px; }
+
   @media (max-width: 600px) {
     .form-row { grid-template-columns: 1fr; }
     .nav-links .nav-btn:not(.admin-btn) { display: none; }
@@ -366,7 +378,7 @@
     <button class="nav-btn active" id="nav-home" onclick="showPage('home')">Shop</button>
     <button class="nav-btn" id="nav-account" onclick="showPage('account')">Account</button>
     <button class="nav-btn" id="nav-orders" onclick="showPage('orders')">My Orders</button>
-    <button class="nav-btn admin-btn" id="nav-admin" onclick="showPage('admin')">Admin</button>
+    <button class="nav-btn admin-btn" id="nav-admin" onclick="openAdminAccess()">Admin</button>
     <button class="nav-cart" onclick="openCart()">
       🛒 Cart <span class="cart-count" id="cart-count">0</span>
     </button>
@@ -490,7 +502,10 @@
   <div class="admin-wrap">
     <div class="admin-header">
       <div class="admin-title">⚙️ Admin Dashboard</div>
-      <div style="font-size:12px;color:var(--muted);">NAYOMS IMPORTATION</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div style="font-size:12px;color:var(--muted);">NAYOMS IMPORTATION</div>
+        <button class="btn-secondary" onclick="logoutAdmin()" style="padding:8px 12px;">🔒 Lock Admin</button>
+      </div>
     </div>
     <div class="admin-stats" id="admin-stats"></div>
     <div class="admin-tabs">
@@ -582,14 +597,29 @@
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
+<!-- ADMIN LOCK -->
+<div class="admin-lock-overlay" id="admin-lock-overlay">
+  <div class="admin-lock-card">
+    <div class="section-title">Admin Access</div>
+    <div class="gold-line"></div>
+    <div class="section-sub">Enter the admin password to open the dashboard.</div>
+    <input class="form-input" id="admin-passcode" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter'){submitAdminAccess()}"/>
+    <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="submitAdminAccess()">Unlock</button>
+    <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeAdminAccess()">Cancel</button>
+  </div>
+</div>
+
 <script>
 const state = {
   products: [],
   cart: [],
   orders: [],
   currentUser: null,
-  authMode: 'register'
+  authMode: 'register',
+  isAdminAuthenticated: sessionStorage.getItem('nayoms-admin-auth') === 'true'
 };
+
+const ADMIN_PASSWORD = 'NAYOMS2026';
 
 function showToast(message) {
   const toast = document.getElementById('toast');
@@ -687,6 +717,11 @@ function filterProducts(value) {
 }
 
 function showPage(page) {
+  if (page === 'admin' && !state.isAdminAuthenticated) {
+    openAdminAccess();
+    return;
+  }
+
   document.querySelectorAll('.page').forEach((panel) => panel.classList.remove('active'));
   const target = document.getElementById(`page-${page}`);
   if (target) target.classList.add('active');
@@ -694,6 +729,39 @@ function showPage(page) {
   document.querySelectorAll('.nav-btn').forEach((button) => button.classList.remove('active'));
   const navButton = document.getElementById(`nav-${page}`);
   if (navButton) navButton.classList.add('active');
+}
+
+function openAdminAccess() {
+  if (state.isAdminAuthenticated) {
+    showPage('admin');
+    return;
+  }
+  document.getElementById('admin-passcode').value = '';
+  document.getElementById('admin-lock-overlay').classList.add('open');
+}
+
+function closeAdminAccess() {
+  document.getElementById('admin-lock-overlay').classList.remove('open');
+}
+
+function submitAdminAccess() {
+  const passcode = document.getElementById('admin-passcode').value;
+  if (passcode === ADMIN_PASSWORD) {
+    state.isAdminAuthenticated = true;
+    sessionStorage.setItem('nayoms-admin-auth', 'true');
+    closeAdminAccess();
+    showPage('admin');
+    showToast('Admin access granted');
+  } else {
+    showToast('Incorrect password');
+  }
+}
+
+function logoutAdmin() {
+  state.isAdminAuthenticated = false;
+  sessionStorage.removeItem('nayoms-admin-auth');
+  showToast('Admin access locked');
+  showPage('home');
 }
 
 function openCart() {
@@ -1031,6 +1099,10 @@ function sendNotification() {
 }
 
 window.showPage = showPage;
+window.openAdminAccess = openAdminAccess;
+window.closeAdminAccess = closeAdminAccess;
+window.submitAdminAccess = submitAdminAccess;
+window.logoutAdmin = logoutAdmin;
 window.switchAuth = switchAuth;
 window.switchAdminTab = switchAdminTab;
 window.openCart = openCart;
