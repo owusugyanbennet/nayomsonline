@@ -123,6 +123,9 @@
     position: relative; overflow: hidden;
   }
   .product-img-emoji { font-size: 56px; }
+  .product-img-photo {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
   .product-badge {
     position: absolute; top: 10px; right: 10px;
     background: var(--gold); color: var(--navy); font-size: 10px; font-weight: 700;
@@ -537,6 +540,14 @@
           <div class="form-group"><label class="form-label">Emoji Icon</label><input class="form-input" id="ap-emoji" placeholder="e.g. 👟 or 📱" style="font-size:18px;"/></div>
           <div class="form-group"><label class="form-label">Badge (optional)</label><input class="form-input" id="ap-badge" placeholder="e.g. Sale, New"/></div>
         </div>
+        <div class="form-group">
+          <label class="form-label">Product Image</label>
+          <input class="form-input" id="ap-image" type="file" accept="image/*" onchange="previewSelectedImage()"/>
+          <input class="form-input" id="ap-image-url" type="url" placeholder="Or paste an image URL (Cloudinary, etc.)" style="margin-top:8px;"/>
+          <div id="ap-image-preview" style="display:none;margin-top:8px;">
+            <img id="ap-image-preview-img" alt="Preview" style="max-width:100%;max-height:180px;border-radius:10px;border:1px solid #e0e0e0;"/>
+          </div>
+        </div>
         <button class="btn-primary" onclick="addProduct()" style="margin-top:8px;">➕ Add Product</button>
       </div>
       <table class="admin-table" id="admin-product-table">
@@ -643,10 +654,17 @@ function saveStoredUsers(users) {
 }
 
 async function apiRequest(path, options = {}) {
-  const response = await fetch(path, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options
-  });
+  const requestOptions = { ...options };
+  if (requestOptions.body && typeof requestOptions.body === 'object' && !(requestOptions.body instanceof FormData)) {
+    requestOptions.body = JSON.stringify(requestOptions.body);
+  }
+
+  requestOptions.headers = {
+    'Content-Type': 'application/json',
+    ...(requestOptions.headers || {})
+  };
+
+  const response = await fetch(path, requestOptions);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || 'Request failed');
   return data;
@@ -661,7 +679,8 @@ function normalizeProduct(product) {
     status: product.status || 'Available',
     desc: product.description || product.desc || '',
     emoji: product.emoji || product.emoji_icon || '📦',
-    badge: product.badge || ''
+    badge: product.badge || '',
+    image: product.image || ''
   };
 }
 
@@ -694,7 +713,7 @@ function renderProducts(filter = 'all') {
   grid.innerHTML = products.map((product) => `
     <div class="product-card">
       <div class="product-img">
-        <div class="product-img-emoji">${product.emoji || '📦'}</div>
+        ${product.image ? `<img class="product-img-photo" src="${product.image}" alt="${product.name}"/>` : `<div class="product-img-emoji">${product.emoji || '📦'}</div>`}
         ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
       </div>
       <div class="product-info">
@@ -1007,7 +1026,39 @@ function renderOrders() {
   `).join('');
 }
 
+function previewSelectedImage() {
+  const input = document.getElementById('ap-image');
+  const preview = document.getElementById('ap-image-preview');
+  const previewImg = document.getElementById('ap-image-preview-img');
+  const file = input?.files?.[0];
+
+  if (!file) {
+    preview.style.display = 'none';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    previewImg.src = reader.result;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
 async function addProduct() {
+  const file = document.getElementById('ap-image').files?.[0];
+  const imageUrl = document.getElementById('ap-image-url').value.trim();
+  let imageData = '';
+
+  if (file) {
+    imageData = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Image read failed'));
+      reader.readAsDataURL(file);
+    });
+  }
+
   const payload = {
     name: document.getElementById('ap-name').value.trim(),
     category: document.getElementById('ap-cat').value,
@@ -1015,7 +1066,8 @@ async function addProduct() {
     status: document.getElementById('ap-status').value,
     description: document.getElementById('ap-desc').value.trim(),
     emoji: document.getElementById('ap-emoji').value.trim() || '📦',
-    badge: document.getElementById('ap-badge').value.trim()
+    badge: document.getElementById('ap-badge').value.trim(),
+    image: imageData || imageUrl || ''
   };
 
   if (!payload.name) {
@@ -1030,8 +1082,11 @@ async function addProduct() {
     document.getElementById('ap-desc').value = '';
     document.getElementById('ap-emoji').value = '';
     document.getElementById('ap-badge').value = '';
+    document.getElementById('ap-image').value = '';
+    document.getElementById('ap-image-url').value = '';
+    document.getElementById('ap-image-preview').style.display = 'none';
     await loadProducts();
-    showToast('Product saved to the server');
+    showToast('Product saved successfully');
     return saved.id;
   } catch (error) {
     console.error(error);

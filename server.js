@@ -84,6 +84,7 @@ function startServer(port) {
           description: payload.description || 'Imported product',
           emoji: payload.emoji || '📦',
           badge: payload.badge || '',
+          image: payload.image || '',
           createdAt: new Date().toISOString()
         };
         products.unshift(product);
