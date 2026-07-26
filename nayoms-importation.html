@@ -690,6 +690,7 @@ async function loadProducts() {
     state.products = (products || []).map(normalizeProduct);
     window.products = state.products;
     renderProducts(document.getElementById('cat-filter')?.value || 'all');
+    renderAdminProducts();
   } catch (error) {
     console.error(error);
     showToast('Could not load products from the server');
@@ -1095,6 +1096,53 @@ async function addProduct() {
   }
 }
 
+async function deleteProduct(productId) {
+  const product = state.products.find((item) => item.id === productId);
+  const productName = product?.name || 'this product';
+
+  if (!window.confirm(`Remove "${productName}" from the store?`)) {
+    return null;
+  }
+
+  try {
+    await apiRequest(`/api/products/${productId}`, { method: 'DELETE' });
+    state.products = state.products.filter((item) => item.id !== productId);
+    renderProducts(document.getElementById('cat-filter')?.value || 'all');
+    renderAdminProducts();
+    showToast('Product removed');
+    return true;
+  } catch (error) {
+    console.error(error);
+    showToast('Could not remove product');
+    return null;
+  }
+}
+
+function renderAdminProducts() {
+  const body = document.getElementById('admin-product-tbody');
+  if (!body) return;
+
+  if (!state.products.length) {
+    body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No products yet.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = state.products.map((product) => `
+    <tr>
+      <td>
+        <div style="font-weight:600;color:var(--navy);">${product.name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${product.desc || 'Imported item'}</div>
+      </td>
+      <td>${product.cat}</td>
+      <td>GHS ${Number(product.price).toLocaleString()}</td>
+      <td>${product.status}</td>
+      <td>
+        <button class="admin-action-btn btn-del" onclick="deleteProduct('${product.id}')">Remove</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
 function renderAdminOrders() {
   const body = document.getElementById('admin-orders-tbody');
   if (!body) return;
@@ -1172,6 +1220,7 @@ window.startRegister = startRegister;
 window.confirmCode = confirmCode;
 window.doLogout = doLogout;
 window.addProduct = addProduct;
+window.deleteProduct = deleteProduct;
 window.sendNotification = sendNotification;
 window.updateNotifyPreview = updateNotifyPreview;
 window.placeOrder = placeOrder;
