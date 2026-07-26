@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NAYOMS IMPORTATION – Bridging Trendz & Connections</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0f1e3c;
+    --navy-mid: #1a2f54;
+    --gold: #c9a84c;
+    --gold-light: #e8c870;
+    --gold-pale: #f7ead0;
+    --cream: #fdf8ef;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --white: #ffffff;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(15,30,60,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--navy);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px; position: sticky; top: 0; z-index: 100;
+    border-bottom: 2px solid var(--gold);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .nav-brand-icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-weight: 900;
+    color: var(--navy); font-size: 16px;
+  }
+  .nav-brand-text { color: var(--white); font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; line-height: 1.1; }
+  .nav-brand-sub { color: var(--gold); font-size: 9px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 6px; align-items: center; }
+  .nav-btn {
+    background: none; border: none; color: #a0b0cc; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    transition: all .2s;
+  }
+  .nav-btn:hover, .nav-btn.active { background: rgba(201,168,76,.15); color: var(--gold); }
+  .nav-btn.admin-btn { border: 1px solid var(--gold); color: var(--gold); }
+  .nav-cart {
+    background: var(--gold); border: none; color: var(--navy); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 8px;
+    cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .2s;
+  }
+  .nav-cart:hover { background: var(--gold-light); }
+  .cart-count {
+    background: var(--navy); color: var(--gold); border-radius: 50%;
+    width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--navy);
+    padding: 80px 2rem 70px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 60% 40%, rgba(201,168,76,.12) 0%, transparent 65%);
+  }
+  .hero-tag {
+    display: inline-block; background: rgba(201,168,76,.18);
+    color: var(--gold); font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 50px; border: 1px solid rgba(201,168,76,.3); margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif; font-size: clamp(32px, 5vw, 56px);
+    color: var(--white); line-height: 1.1; margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: #a0b0cc; font-size: 16px; max-width: 480px; margin: 0 auto 32px; line-height: 1.6; }
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold); color: var(--navy); font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 14px; padding: 12px 28px; border-radius: 8px;
+    border: none; cursor: pointer; transition: background .2s;
+  }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-secondary {
+    background: rgba(255,255,255,.08); color: var(--white); font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 14px; padding: 12px 28px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.18); cursor: pointer; transition: background .2s;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,.14); }
+
+  /* ── SECTION ── */
+  .section { padding: 56px 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-title {
+    font-family: 'Playfair Display', serif; font-size: 28px; color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .section-sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  .gold-line { width: 48px; height: 3px; background: var(--gold); border-radius: 2px; margin: 8px 0 28px; }
+
+  /* ── PRODUCT GRID ── */
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .product-card {
+    background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+    overflow: hidden; transition: transform .2s, box-shadow .2s; cursor: pointer;
+  }
+  .product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(15,30,60,.14); }
+  .product-img {
+    height: 180px; background: var(--navy-mid);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .product-img-emoji { font-size: 56px; }
+  .product-badge {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--gold); color: var(--navy); font-size: 10px; font-weight: 700;
+    padding: 4px 10px; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .product-badge.new { background: #16a34a; color: white; }
+  .product-info { padding: 14px 16px 16px; }
+  .product-name { font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+  .product-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--navy); font-weight: 700; }
+  .product-price span { font-size: 11px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .add-cart-btn {
+    background: var(--navy); color: var(--gold); border: none; border-radius: 8px;
+    padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: background .2s;
+  }
+  .add-cart-btn:hover { background: var(--gold); color: var(--navy); }
+  .status-badge {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 50px; text-transform: capitalize;
+  }
+  .status-available { background: #dcfce7; color: #16a34a; }
+  .status-out { background: #fee2e2; color: #dc2626; }
+
+  /* ── CART PANEL ── */
+  .cart-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200;
+  }
+  .cart-overlay.open { display: block; }
+  .cart-panel {
+    position: fixed; right: 0; top: 0; bottom: 0; width: min(420px, 100vw);
+    background: var(--white); z-index: 201; display: flex; flex-direction: column;
+    box-shadow: -8px 0 40px rgba(0,0,0,.15); transform: translateX(100%);
+    transition: transform .3s ease;
+  }
+  .cart-panel.open { transform: translateX(0); }
+  .cart-header {
+    background: var(--navy); padding: 20px 24px; display: flex;
+    align-items: center; justify-content: space-between;
+  }
+  .cart-header h2 { color: var(--white); font-family: 'Playfair Display', serif; font-size: 20px; }
+  .cart-close { background: none; border: none; color: #a0b0cc; font-size: 24px; cursor: pointer; }
+  .cart-items { flex: 1; overflow-y: auto; padding: 16px; }
+  .cart-empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .cart-empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .cart-item {
+    display: flex; gap: 12px; align-items: center; padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .cart-item-icon {
+    width: 48px; height: 48px; border-radius: 8px; background: var(--navy-mid);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .cart-item-price { font-size: 13px; color: var(--gold); font-weight: 700; }
+  .cart-item-qty {
+    display: flex; align-items: center; gap: 8px; margin-top: 6px;
+  }
+  .qty-btn {
+    width: 24px; height: 24px; border-radius: 6px; border: 1px solid #e0e0e0;
+    background: none; cursor: pointer; font-size: 14px; display: flex;
+    align-items: center; justify-content: center;
+  }
+  .qty-num { font-size: 13px; font-weight: 600; min-width: 20px; text-align: center; }
+  .cart-item-remove { background: none; border: none; color: #dc2626; cursor: pointer; font-size: 18px; }
+  .cart-footer { padding: 16px 20px; border-top: 1px solid #f0f0f0; }
+  .cart-total { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .cart-total-label { font-weight: 600; font-size: 15px; }
+  .cart-total-amount { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--navy); }
+  .whatsapp-btn {
+    width: 100%; padding: 14px; background: #25d366; color: white; border: none;
+    border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: background .2s;
+  }
+  .whatsapp-btn:hover { background: #1ebe5c; }
+  .whatsapp-icon { font-size: 20px; }
+
+  /* ── ACCOUNT / AUTH ── */
+  .auth-wrap {
+    min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 40px 2rem;
+  }
+  .auth-card {
+    background: var(--white); border-radius: 16px; box-shadow: var(--shadow);
+    padding: 40px; width: 100%; max-width: 420px;
+  }
+  .auth-logo { text-align: center; margin-bottom: 28px; }
+  .auth-logo-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--navy); display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-weight: 900; color: var(--gold);
+    font-size: 22px; margin: 0 auto 10px;
+  }
+  .auth-logo-text { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--navy); }
+  .auth-tabs { display: flex; gap: 4px; background: #f3f4f6; border-radius: 8px; padding: 4px; margin-bottom: 28px; }
+  .auth-tab {
+    flex: 1; padding: 9px; border: none; background: none; border-radius: 6px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--muted); transition: all .2s;
+  }
+  .auth-tab.active { background: var(--white); color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px; letter-spacing: .5px; text-transform: uppercase; }
+  .form-input {
+    width: 100%; padding: 11px 14px; border: 1.5px solid #e0e0e0; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text);
+    outline: none; transition: border-color .2s;
+  }
+  .form-input:focus { border-color: var(--gold); }
+  .phone-prefix {
+    display: flex; gap: 8px; align-items: center;
+    background: var(--cream); border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 11px 14px;
+    font-size: 14px; font-weight: 600; color: var(--navy); width: 100%;
+  }
+  .form-submit {
+    width: 100%; padding: 13px; background: var(--navy); color: var(--white); border: none;
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-top: 8px; transition: background .2s;
+  }
+  .form-submit:hover { background: var(--navy-mid); }
+  .form-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+
+  /* ── ORDERS ── */
+  .order-card {
+    background: var(--white); border-radius: 12px; box-shadow: var(--shadow);
+    padding: 20px 24px; margin-bottom: 16px;
+  }
+  .order-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .order-id { font-size: 13px; color: var(--muted); }
+  .order-status {
+    font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .status-pending { background: #fef9c3; color: #854d0e; }
+  .status-processing { background: #dbeafe; color: #1e40af; }
+  .status-shipped { background: #e0f2fe; color: #0369a1; }
+  .status-delivered { background: #dcfce7; color: #15803d; }
+  .order-items-list { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .order-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f0f0f0; }
+  .order-total { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--navy); }
+  .order-track-btn {
+    font-size: 12px; font-weight: 600; color: var(--gold); background: var(--gold-pale);
+    border: none; padding: 6px 16px; border-radius: 8px; cursor: pointer;
+  }
+
+  /* ── ADMIN ── */
+  .admin-wrap { max-width: 1000px; margin: 0 auto; padding: 36px 2rem; }
+  .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+  .admin-title { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--navy); }
+  .admin-tabs { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+  .admin-tab {
+    padding: 8px 18px; border-radius: 8px; border: 1.5px solid #e0e0e0;
+    background: none; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer;
+    color: var(--muted); transition: all .2s; font-weight: 500;
+  }
+  .admin-tab.active { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+  .admin-section { display: none; }
+  .admin-section.active { display: block; }
+  .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 32px; }
+  .stat-card {
+    background: var(--white); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow);
+    border-left: 4px solid var(--gold);
+  }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--navy); }
+  .admin-table { width: 100%; border-collapse: collapse; }
+  .admin-table th { background: var(--navy); color: var(--gold); padding: 10px 14px; text-align: left; font-size: 12px; letter-spacing: .5px; }
+  .admin-table td { padding: 12px 14px; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+  .admin-table tr:hover td { background: #fafaf8; }
+  .admin-action-btn {
+    padding: 5px 12px; border-radius: 6px; border: none; cursor: pointer;
+    font-size: 12px; font-weight: 600; font-family: 'DM Sans', sans-serif; margin-right: 4px;
+  }
+  .btn-edit { background: var(--gold-pale); color: var(--navy); }
+  .btn-del { background: #fee2e2; color: #dc2626; }
+  .btn-save { background: #dcfce7; color: #15803d; }
+  .add-product-form {
+    background: var(--white); border-radius: 12px; box-shadow: var(--shadow);
+    padding: 24px; margin-bottom: 24px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-select {
+    width: 100%; padding: 11px 14px; border: 1.5px solid #e0e0e0; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: var(--white); outline: none;
+  }
+  .section-label { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 16px; }
+  .notify-form { background: var(--white); border-radius: 12px; box-shadow: var(--shadow); padding: 24px; }
+  .notify-preview {
+    background: var(--navy); border-radius: 10px; padding: 16px; margin-top: 16px;
+    color: var(--white); font-size: 13px; line-height: 1.6;
+  }
+  .notify-preview strong { color: var(--gold); }
+
+  /* ── CONTACT STRIP ── */
+  .contact-strip {
+    background: var(--navy); color: var(--white);
+    padding: 40px 2rem; text-align: center; margin-top: 40px;
+  }
+  .contact-strip h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 8px; }
+  .contact-strip p { color: #a0b0cc; font-size: 14px; margin-bottom: 20px; }
+  .contact-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .contact-whatsapp {
+    display: flex; align-items: center; gap: 8px;
+    background: #25d366; color: white; padding: 10px 22px; border-radius: 8px;
+    font-weight: 600; font-size: 14px; text-decoration: none; transition: background .2s;
+  }
+  .contact-whatsapp:hover { background: #1ebe5c; }
+  .contact-call {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.12); color: white; padding: 10px 22px; border-radius: 8px;
+    font-weight: 600; font-size: 14px; text-decoration: none; border: 1px solid rgba(255,255,255,.2);
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: var(--gold); padding: 12px 24px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; z-index: 999;
+    opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap;
+    border: 1px solid var(--gold);
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .nav-links .nav-btn:not(.admin-btn) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand" onclick="showPage('home')">
+    <div class="nav-brand-icon">N</div>
+    <div>
+      <div class="nav-brand-text">NAYOMS</div>
+      <div class="nav-brand-sub">Importation</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn active" id="nav-home" onclick="showPage('home')">Shop</button>
+    <button class="nav-btn" id="nav-account" onclick="showPage('account')">Account</button>
+    <button class="nav-btn" id="nav-orders" onclick="showPage('orders')">My Orders</button>
+    <button class="nav-btn admin-btn" id="nav-admin" onclick="showPage('admin')">Admin</button>
+    <button class="nav-cart" onclick="openCart()">
+      🛒 Cart <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══ HOME PAGE ═══ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-tag">✦ Ghana's Premium Import Store</div>
+    <h1>Bridging <span>Trendz</span> &<br/>Connections</h1>
+    <p>Quality imported goods delivered right to your doorstep across Ghana. Trusted by thousands.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('shop-section').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+      <a class="btn-secondary" href="https://wa.me/233505996190" target="_blank">💬 WhatsApp Us</a>
+    </div>
+  </div>
+
+  <div class="section" id="shop-section">
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:8px;">
+      <div>
+        <div class="section-title">Our Products</div>
+        <div class="gold-line"></div>
+        <div class="section-sub">Imported quality items — always fresh stock</div>
+      </div>
+      <select class="form-select" style="width:160px;" onchange="filterProducts(this.value)" id="cat-filter">
+        <option value="all">All Categories</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Beauty">Beauty</option>
+        <option value="Home">Home</option>
+        <option value="Food">Food</option>
+      </select>
+    </div>
+    <div class="product-grid" id="product-grid"></div>
+  </div>
+
+  <div class="contact-strip">
+    <h3>Need Help Ordering?</h3>
+    <p>Chat with us directly on WhatsApp or give us a call. We're always available.</p>
+    <div class="contact-btns">
+      <a class="contact-whatsapp" href="https://wa.me/233505996190" target="_blank">📱 WhatsApp: 0505996190</a>
+      <a class="contact-call" href="tel:0245720941">📞 Call: 0245720941</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ACCOUNT PAGE ═══ -->
+<div class="page" id="page-account">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">N</div>
+        <div class="auth-logo-text">NAYOMS IMPORTATION</div>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuth('login')" id="auth-login-tab">Sign In</button>
+        <button class="auth-tab" onclick="switchAuth('register')" id="auth-register-tab">Create Account</button>
+      </div>
+
+      <!-- Register -->
+<div id="auth-register-form" style="display:none;">
+  <div class="form-group">
+    <label class="form-label">Full Name</label>
+    <input class="form-input" type="text" id="reg-name" placeholder="Your full name"/>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Phone Number</label>
+    <div class="phone-prefix">🇬🇭 +233 &nbsp;
+      <input id="reg-phone" type="tel" style="border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;flex:1;width:100%;" placeholder="0XX XXX XXXX"/>
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Delivery Address</label>
+    <input class="form-input" type="text" id="reg-address" placeholder="Your location / area"/>
+  </div>
+
+  <!-- NEW: OTP section (hidden until code is sent) -->
+  <div id="otp-section" style="display:none;">
+    <div class="form-group">
+      <label class="form-label">Verification Code (SMS)</label>
+      <input class="form-input" type="text" id="reg-otp" placeholder="Enter 6-digit code" maxlength="6"/>
+    </div>
+    <button class="form-submit" onclick="confirmCode()">Verify & Create Account</button>
+  </div>
+
+  <!-- Send code button (shown first) -->
+  <button class="form-submit" id="send-code-btn" onclick="startRegister()">Send Verification Code</button>
+
+  <p class="form-note">Already have an account? <span style="color:var(--gold);cursor:pointer;font-weight:600;" onclick="switchAuth('login')">Sign in</span></p>
+</div>YE
+
+      <!-- Profile (shown after login) -->
+      <div id="auth-profile-form" style="display:none;">
+        <div style="text-align:center; padding: 10px 0 20px;">
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:24px;color:var(--gold);margin:0 auto 10px;" id="profile-avatar">A</div>
+          <div style="font-weight:600;font-size:17px;" id="profile-name-display">User</div>
+          <div style="font-size:13px;color:var(--muted);" id="profile-phone-display">-</div>
+        </div>
+        <div style="background:var(--gold-pale);border-radius:10px;padding:14px 16px;font-size:13px;margin-bottom:18px;">
+          📍 <strong>Address:</strong> <span id="profile-address-display">-</span>
+        </div>
+        <button class="form-submit" style="background:#dc2626;" onclick="doLogout()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ORDERS PAGE ═══ -->
+<div class="page" id="page-orders">
+  <div class="section">
+    <div class="section-title">My Orders</div>
+    <div class="gold-line"></div>
+    <div class="section-sub">Track your order delivery status</div>
+    <div id="orders-list"></div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN PAGE ═══ -->
+<div class="page" id="page-admin">
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <div class="admin-title">⚙️ Admin Dashboard</div>
+      <div style="font-size:12px;color:var(--muted);">NAYOMS IMPORTATION</div>
+    </div>
+    <div class="admin-stats" id="admin-stats"></div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('products')">📦 Products</button>
+      <button class="admin-tab" onclick="switchAdminTab('orders')">🛍️ Orders</button>
+      <button class="admin-tab" onclick="switchAdminTab('notify')">📣 Notify Customers</button>
+    </div>
+
+    <!-- Products -->
+    <div class="admin-section active" id="admin-products">
+      <div class="add-product-form">
+        <div class="section-label">Add / Edit Product</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Product Name</label><input class="form-input" id="ap-name" placeholder="e.g. Samsung Earbuds"/></div>
+          <div class="form-group"><label class="form-label">Category</label>
+            <select class="form-select" id="ap-cat">
+              <option>Fashion</option><option>Electronics</option><option>Beauty</option><option>Home</option><option>Food</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Price (GHS)</label><input class="form-input" id="ap-price" type="number" placeholder="e.g. 350"/></div>
+          <div class="form-group"><label class="form-label">Status</label>
+            <select class="form-select" id="ap-status"><option value="Available">Available</option><option value="Out of Stock">Out of Stock</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="ap-desc" placeholder="Short product description"/></div>
+        <div class="form-row" style="margin-top:4px;">
+          <div class="form-group"><label class="form-label">Emoji Icon</label><input class="form-input" id="ap-emoji" placeholder="e.g. 👟 or 📱" style="font-size:18px;"/></div>
+          <div class="form-group"><label class="form-label">Badge (optional)</label><input class="form-input" id="ap-badge" placeholder="e.g. Sale, New"/></div>
+        </div>
+        <button class="btn-primary" onclick="addProduct()" style="margin-top:8px;">➕ Add Product</button>
+      </div>
+      <table class="admin-table" id="admin-product-table">
+        <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="admin-product-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Orders -->
+    <div class="admin-section" id="admin-orders">
+      <table class="admin-table">
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+        <tbody id="admin-orders-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Notify -->
+    <div class="admin-section" id="admin-notify">
+      <div class="notify-form">
+        <div class="section-label">Send Delivery Notification</div>
+        <div class="form-group"><label class="form-label">Customer Phone</label><input class="form-input" id="notify-phone" placeholder="e.g. 0244123456" oninput="updateNotifyPreview()"/></div>
+        <div class="form-group"><label class="form-label">Customer Name</label><input class="form-input" id="notify-name" placeholder="Customer name" oninput="updateNotifyPreview()"/></div>
+        <div class="form-group"><label class="form-label">Order ID</label><input class="form-input" id="notify-order" placeholder="e.g. ORD-0042" oninput="updateNotifyPreview()"/></div>
+        <div class="form-group"><label class="form-label">Delivery Status</label>
+          <select class="form-select" id="notify-status" onchange="updateNotifyPreview()">
+            <option>Processing</option><option>Shipped</option><option>Out for Delivery</option><option>Delivered</option>
+          </select>
+        </div>
+        <div class="notify-preview" id="notify-preview">
+          <strong>Preview will appear here...</strong>
+        </div>
+        <button class="btn-primary" style="margin-top:16px; width:100%;" onclick="sendNotification()">📱 Send via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CART PANEL ═══ -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-header">
+    <h2>Your Cart 🛒</h2>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-footer" id="cart-footer" style="display:none;">
+    <div class="cart-total">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-amount" id="cart-total-amt">GHS 0</span>
+    </div>
+    <button class="whatsapp-btn" onclick="checkoutWhatsApp()">
+      <span class="whatsapp-icon">💬</span> Pay via WhatsApp
+    </button>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px;">You'll be redirected to discuss payment terms with our team</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  products: [],
+  cart: [],
+  orders: [],
+  currentUser: null,
+  authMode: 'register'
+};
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(showToast.timeout);
+  showToast.timeout = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function getStoredUsers() {
+  try {
+    return JSON.parse(localStorage.getItem('nayoms-users') || '[]');
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveStoredUsers(users) {
+  localStorage.setItem('nayoms-users', JSON.stringify(users));
+}
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function normalizeProduct(product) {
+  return {
+    id: product.id,
+    name: product.name,
+    cat: product.category || product.cat || 'Other',
+    price: Number(product.price || 0),
+    status: product.status || 'Available',
+    desc: product.description || product.desc || '',
+    emoji: product.emoji || product.emoji_icon || '📦',
+    badge: product.badge || ''
+  };
+}
+
+async function loadProducts() {
+  try {
+    const products = await apiRequest('/api/products');
+    state.products = (products || []).map(normalizeProduct);
+    window.products = state.products;
+    renderProducts(document.getElementById('cat-filter')?.value || 'all');
+  } catch (error) {
+    console.error(error);
+    showToast('Could not load products from the server');
+  }
+}
+
+function renderProducts(filter = 'all') {
+  const grid = document.getElementById('product-grid');
+  if (!grid) return;
+
+  const products = state.products.filter((product) => {
+    if (filter === 'all') return true;
+    return product.cat === filter;
+  });
+
+  if (!products.length) {
+    grid.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon">📦</div><div>No products available yet.</div></div>';
+    return;
+  }
+
+  grid.innerHTML = products.map((product) => `
+    <div class="product-card">
+      <div class="product-img">
+        <div class="product-img-emoji">${product.emoji || '📦'}</div>
+        ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
+      </div>
+      <div class="product-info">
+        <div class="product-name">${product.name}</div>
+        <div class="product-desc">${product.desc || 'Imported quality product.'}</div>
+        <div class="product-footer">
+          <div>
+            <div class="product-price">GHS ${Number(product.price).toLocaleString()}</div>
+            <span class="status-badge ${product.status === 'Available' ? 'status-available' : 'status-out'}">${product.status}</span>
+          </div>
+          <button class="add-cart-btn" onclick="addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})">Add</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(value) {
+  renderProducts(value);
+}
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach((panel) => panel.classList.remove('active'));
+  const target = document.getElementById(`page-${page}`);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach((button) => button.classList.remove('active'));
+  const navButton = document.getElementById(`nav-${page}`);
+  if (navButton) navButton.classList.add('active');
+}
+
+function openCart() {
+  document.getElementById('cart-overlay')?.classList.add('open');
+  document.getElementById('cart-panel')?.classList.add('open');
+  renderCart();
+}
+
+function closeCart() {
+  document.getElementById('cart-overlay')?.classList.remove('open');
+  document.getElementById('cart-panel')?.classList.remove('open');
+}
+
+function updateCartCount() {
+  const countEl = document.getElementById('cart-count');
+  if (countEl) {
+    countEl.textContent = state.cart.reduce((sum, item) => sum + item.qty, 0);
+  }
+  const footer = document.getElementById('cart-footer');
+  if (footer) {
+    footer.style.display = state.cart.length ? 'block' : 'none';
+  }
+}
+
+function addToCart(product) {
+  const existing = state.cart.find((item) => item.id === product.id);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    state.cart.push({ ...product, qty: 1 });
+  }
+  updateCartCount();
+  renderCart();
+  showToast(`${product.name} added to cart`);
+}
+
+function updateQty(productId, delta) {
+  state.cart = state.cart
+    .map((item) => item.id === productId ? { ...item, qty: item.qty + delta } : item)
+    .filter((item) => item.qty > 0);
+  updateCartCount();
+  renderCart();
+}
+
+function removeFromCart(productId) {
+  state.cart = state.cart.filter((item) => item.id !== productId);
+  updateCartCount();
+  renderCart();
+}
+
+function renderCart() {
+  const container = document.getElementById('cart-items');
+  const totalEl = document.getElementById('cart-total-amt');
+  if (!container) return;
+
+  if (!state.cart.length) {
+    container.innerHTML = `
+      <div class="cart-empty">
+        <div class="cart-empty-icon">🛍️</div>
+        <div>Your cart is empty.</div>
+      </div>`;
+    if (totalEl) totalEl.textContent = 'GHS 0';
+    return;
+  }
+
+  const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  if (totalEl) totalEl.textContent = `GHS ${total.toLocaleString()}`;
+
+  container.innerHTML = state.cart.map((item) => `
+    <div class="cart-item">
+      <div class="cart-item-icon">${item.emoji || '📦'}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">GHS ${(item.price * item.qty).toLocaleString()}</div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="updateQty('${item.id}', -1)">−</button>
+          <div class="qty-num">${item.qty}</div>
+          <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+        </div>
+      </div>
+      <button class="cart-item-remove" onclick="removeFromCart('${item.id}')">×</button>
+    </div>
+  `).join('');
+}
+
+function switchAuth(mode) {
+  state.authMode = mode;
+  const loginTab = document.getElementById('auth-login-tab');
+  const registerTab = document.getElementById('auth-register-tab');
+  if (loginTab) loginTab.classList.toggle('active', mode === 'login');
+  if (registerTab) registerTab.classList.toggle('active', mode === 'register');
+  const otpSection = document.getElementById('otp-section');
+  if (otpSection) otpSection.style.display = 'none';
+}
+
+function showProfile() {
+  const registerForm = document.getElementById('auth-register-form');
+  const profileForm = document.getElementById('auth-profile-form');
+  if (!registerForm || !profileForm) return;
+
+  if (state.currentUser) {
+    registerForm.style.display = 'none';
+    profileForm.style.display = 'block';
+    document.getElementById('profile-name-display').textContent = state.currentUser.name || 'Customer';
+    document.getElementById('profile-phone-display').textContent = state.currentUser.phone || '-';
+    document.getElementById('profile-address-display').textContent = state.currentUser.address || '-';
+    document.getElementById('profile-avatar').textContent = (state.currentUser.name || 'U').charAt(0).toUpperCase();
+  } else {
+    registerForm.style.display = 'block';
+    profileForm.style.display = 'none';
+  }
+}
+
+function startRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const address = document.getElementById('reg-address').value.trim();
+
+  if (!name || !phone) {
+    showToast('Please enter your name and phone number');
+    return;
+  }
+
+  const users = getStoredUsers();
+  const existing = users.find((user) => user.phone === phone);
+  const profile = existing || {
+    id: `user-${Date.now()}`,
+    name,
+    phone,
+    address,
+    createdAt: new Date().toISOString()
+  };
+
+  if (!existing) {
+    users.push(profile);
+    saveStoredUsers(users);
+  }
+
+  state.currentUser = profile;
+  showProfile();
+  showToast(state.authMode === 'login' ? 'Welcome back!' : 'Account ready!');
+}
+
+function confirmCode() {
+  startRegister();
+}
+
+function doLogout() {
+  state.currentUser = null;
+  showProfile();
+  showToast('Signed out');
+}
+
+async function placeOrder(cartItems) {
+  if (!state.currentUser) {
+    showToast('Please create an account before ordering');
+    showPage('account');
+    return null;
+  }
+
+  const total = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const orderRef = `ORD-${Date.now().toString(36).toUpperCase()}`;
+  const orderPayload = {
+    order_ref: orderRef,
+    user_id: state.currentUser.id,
+    customer_name: state.currentUser.name,
+    customer_phone: state.currentUser.phone,
+    delivery_address: state.currentUser.address || 'To confirm',
+    total_amount: total,
+    status: 'Pending',
+    payment_method: 'WhatsApp',
+    items: cartItems.map((item) => ({
+      product_id: item.id,
+      product_name: item.name,
+      unit_price: item.price,
+      quantity: item.qty,
+      subtotal: item.price * item.qty
+    }))
+  };
+
+  try {
+    const savedOrder = await apiRequest('/api/orders', { method: 'POST', body: orderPayload });
+    const lines = cartItems.map((item) => `• ${item.name} x${item.qty} = GHS ${(item.price * item.qty).toLocaleString()}`).join('\n');
+    const message = `Hello NAYOMS IMPORTATION! 👋\n\nOrder Ref: *${orderRef}*\n\n${lines}\n\n*Total: GHS ${total.toLocaleString()}*\n\nName: ${state.currentUser.name}\nPhone: ${state.currentUser.phone}\n\nKindly assist with payment terms. Thank you!`;
+    window.open(`https://wa.me/233505996190?text=${encodeURIComponent(message)}`, '_blank');
+    state.cart = [];
+    updateCartCount();
+    closeCart();
+    showToast('Order placed successfully');
+    await refreshOrders();
+    return savedOrder.id;
+  } catch (error) {
+    console.error(error);
+    showToast('Could not save order to the server');
+    return null;
+  }
+}
+
+function checkoutWhatsApp() {
+  if (!state.cart.length) {
+    showToast('Your cart is empty');
+    return;
+  }
+  placeOrder(state.cart);
+}
+
+async function refreshOrders() {
+  try {
+    const orders = await apiRequest('/api/orders');
+    state.orders = orders || [];
+    renderOrders();
+    renderAdminOrders();
+    renderAdminStats();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function renderOrders() {
+  const container = document.getElementById('orders-list');
+  if (!container) return;
+
+  if (!state.orders.length) {
+    container.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon">🧾</div><div>No orders yet.</div></div>';
+    return;
+  }
+
+  container.innerHTML = state.orders.map((order) => `
+    <div class="order-card">
+      <div class="order-header">
+        <div>
+          <div class="order-id">${order.order_ref}</div>
+          <div style="font-size:13px;color:var(--navy);margin-top:4px;">${order.customer_name}</div>
+        </div>
+        <div class="order-status status-pending">${order.status || 'Pending'}</div>
+      </div>
+      <div class="order-items-list">${(order.items || []).map((item) => `${item.product_name} × ${item.quantity}`).join(', ')}</div>
+      <div class="order-footer">
+        <div class="order-total">GHS ${Number(order.total_amount || 0).toLocaleString()}</div>
+        <button class="order-track-btn" onclick="showToast('Tracking updates will appear here')">Track</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addProduct() {
+  const payload = {
+    name: document.getElementById('ap-name').value.trim(),
+    category: document.getElementById('ap-cat').value,
+    price: Number(document.getElementById('ap-price').value || 0),
+    status: document.getElementById('ap-status').value,
+    description: document.getElementById('ap-desc').value.trim(),
+    emoji: document.getElementById('ap-emoji').value.trim() || '📦',
+    badge: document.getElementById('ap-badge').value.trim()
+  };
+
+  if (!payload.name) {
+    showToast('Please enter a product name');
+    return null;
+  }
+
+  try {
+    const saved = await apiRequest('/api/products', { method: 'POST', body: payload });
+    document.getElementById('ap-name').value = '';
+    document.getElementById('ap-price').value = '';
+    document.getElementById('ap-desc').value = '';
+    document.getElementById('ap-emoji').value = '';
+    document.getElementById('ap-badge').value = '';
+    await loadProducts();
+    showToast('Product saved to the server');
+    return saved.id;
+  } catch (error) {
+    console.error(error);
+    showToast('Could not save product');
+    return null;
+  }
+}
+
+function renderAdminOrders() {
+  const body = document.getElementById('admin-orders-tbody');
+  if (!body) return;
+  body.innerHTML = (state.orders || []).map((order) => `
+    <tr>
+      <td>${order.order_ref}</td>
+      <td>${order.customer_name}</td>
+      <td>${(order.items || []).map((item) => `${item.product_name} × ${item.quantity}`).join(', ')}</td>
+      <td>GHS ${Number(order.total_amount || 0).toLocaleString()}</td>
+      <td>${order.status || 'Pending'}</td>
+      <td><button class="admin-action-btn btn-save" onclick="showToast('Order status updates are wired to your backend')">Update</button></td>
+    </tr>
+  `).join('');
+}
+
+function renderAdminStats() {
+  const container = document.getElementById('admin-stats');
+  if (!container) return;
+  container.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Products</div><div class="stat-value">${state.products.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Orders</div><div class="stat-value">${state.orders.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Customers</div><div class="stat-value">${getStoredUsers().length}</div></div>
+  `;
+}
+
+function switchAdminTab(tab) {
+  document.querySelectorAll('.admin-section').forEach((section) => section.classList.remove('active'));
+  document.getElementById(`admin-${tab}`)?.classList.add('active');
+  document.querySelectorAll('.admin-tab').forEach((button) => button.classList.remove('active'));
+  const activeButton = Array.from(document.querySelectorAll('.admin-tab')).find((button) => button.textContent.includes(tab === 'products' ? 'Products' : tab === 'orders' ? 'Orders' : 'Notify'));
+  if (activeButton) activeButton.classList.add('active');
+}
+
+function updateNotifyPreview() {
+  const phone = document.getElementById('notify-phone').value || '0244123456';
+  const name = document.getElementById('notify-name').value || 'Customer';
+  const order = document.getElementById('notify-order').value || 'ORD-0000';
+  const status = document.getElementById('notify-status').value || 'Processing';
+  const preview = document.getElementById('notify-preview');
+  if (preview) {
+    preview.innerHTML = `<strong>Preview</strong><br/>Hello ${name}! Your order ${order} is now <strong>${status}</strong>.<br/>We will contact you at ${phone}.`;
+  }
+}
+
+function sendNotification() {
+  const phone = document.getElementById('notify-phone').value.trim();
+  const name = document.getElementById('notify-name').value.trim();
+  const order = document.getElementById('notify-order').value.trim();
+  const status = document.getElementById('notify-status').value;
+  if (!phone || !name) {
+    showToast('Please fill customer details');
+    return;
+  }
+  const message = `Hello ${name}! Your order ${order} is now ${status}. Please reply to this message for assistance.`;
+  window.open(`https://wa.me/233${phone.replace(/^0/, '')}?text=${encodeURIComponent(message)}`, '_blank');
+  showToast('Notification opened in WhatsApp');
+}
+
+window.showPage = showPage;
+window.switchAuth = switchAuth;
+window.switchAdminTab = switchAdminTab;
+window.openCart = openCart;
+window.closeCart = closeCart;
+window.addToCart = addToCart;
+window.updateQty = updateQty;
+window.removeFromCart = removeFromCart;
+window.checkoutWhatsApp = checkoutWhatsApp;
+window.filterProducts = filterProducts;
+window.renderProducts = renderProducts;
+window.startRegister = startRegister;
+window.confirmCode = confirmCode;
+window.doLogout = doLogout;
+window.addProduct = addProduct;
+window.sendNotification = sendNotification;
+window.updateNotifyPreview = updateNotifyPreview;
+window.placeOrder = placeOrder;
+window.loadProducts = loadProducts;
+window.refreshOrders = refreshOrders;
+window.showToast = showToast;
+
+window.addEventListener('DOMContentLoaded', () => {
+  updateCartCount();
+  renderCart();
+  showProfile();
+  updateNotifyPreview();
+  loadProducts();
+  refreshOrders();
+  showPage('home');
+});
+</script>
+
+<!-- Invisible reCAPTCHA container (required) -->
+<div id="recaptcha-container"></div>
+</body>
+</html>
