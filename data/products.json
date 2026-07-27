@@ -1,5 +1,17 @@
 [
   {
+    "id": "prod-1785157946979",
+    "name": "Persistence Test",
+    "category": "Beauty",
+    "price": 45,
+    "status": "Available",
+    "description": "Verified persisted upload",
+    "emoji": "✨",
+    "badge": "New",
+    "image": "",
+    "createdAt": "2026-07-27T13:12:26.979Z"
+  },
+  {
     "id": "prod-1",
     "name": "Premium Sneakers",
     "category": "Fashion",

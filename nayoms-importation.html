@@ -442,37 +442,47 @@
         <button class="auth-tab" onclick="switchAuth('register')" id="auth-register-tab">Create Account</button>
       </div>
 
+      <!-- Login -->
+      <div id="auth-login-form" style="display:block;">
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <div class="phone-prefix">🇬🇭 +233 &nbsp;
+            <input id="login-phone" type="tel" style="border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;flex:1;width:100%;" placeholder="0XX XXX XXXX"/>
+          </div>
+        </div>
+        <button class="form-submit" onclick="startLogin()">Sign In to My Account</button>
+        <p class="form-note">New here? <span style="color:var(--gold);cursor:pointer;font-weight:600;" onclick="switchAuth('register')">Create account</span></p>
+      </div>
+
       <!-- Register -->
-<div id="auth-register-form" style="display:none;">
-  <div class="form-group">
-    <label class="form-label">Full Name</label>
-    <input class="form-input" type="text" id="reg-name" placeholder="Your full name"/>
-  </div>
-  <div class="form-group">
-    <label class="form-label">Phone Number</label>
-    <div class="phone-prefix">🇬🇭 +233 &nbsp;
-      <input id="reg-phone" type="tel" style="border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;flex:1;width:100%;" placeholder="0XX XXX XXXX"/>
-    </div>
-  </div>
-  <div class="form-group">
-    <label class="form-label">Delivery Address</label>
-    <input class="form-input" type="text" id="reg-address" placeholder="Your location / area"/>
-  </div>
+      <div id="auth-register-form" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" type="text" id="reg-name" placeholder="Your full name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <div class="phone-prefix">🇬🇭 +233 &nbsp;
+            <input id="reg-phone" type="tel" style="border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;flex:1;width:100%;" placeholder="0XX XXX XXXX"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Delivery Address</label>
+          <input class="form-input" type="text" id="reg-address" placeholder="Your location / area"/>
+        </div>
 
-  <!-- NEW: OTP section (hidden until code is sent) -->
-  <div id="otp-section" style="display:none;">
-    <div class="form-group">
-      <label class="form-label">Verification Code (SMS)</label>
-      <input class="form-input" type="text" id="reg-otp" placeholder="Enter 6-digit code" maxlength="6"/>
-    </div>
-    <button class="form-submit" onclick="confirmCode()">Verify & Create Account</button>
-  </div>
+        <div id="otp-section" style="display:none;">
+          <div class="form-group">
+            <label class="form-label">Verification Code (SMS)</label>
+            <input class="form-input" type="text" id="reg-otp" placeholder="Enter 6-digit code" maxlength="6"/>
+          </div>
+          <button class="form-submit" onclick="confirmCode()">Verify & Create Account</button>
+        </div>
 
-  <!-- Send code button (shown first) -->
-  <button class="form-submit" id="send-code-btn" onclick="startRegister()">Send Verification Code</button>
+        <button class="form-submit" id="send-code-btn" onclick="startRegister()">Create My Account</button>
 
-  <p class="form-note">Already have an account? <span style="color:var(--gold);cursor:pointer;font-weight:600;" onclick="switchAuth('login')">Sign in</span></p>
-</div>
+        <p class="form-note">Already have an account? <span style="color:var(--gold);cursor:pointer;font-weight:600;" onclick="switchAuth('login')">Sign in</span></p>
+      </div>
 
       <!-- Profile (shown after login) -->
       <div id="auth-profile-form" style="display:none;">
@@ -626,7 +636,7 @@ const state = {
   cart: [],
   orders: [],
   currentUser: null,
-  authMode: 'register',
+  authMode: 'login',
   isAdminAuthenticated: sessionStorage.getItem('nayoms-admin-auth') === 'true'
 };
 
@@ -651,6 +661,38 @@ function getStoredUsers() {
 
 function saveStoredUsers(users) {
   localStorage.setItem('nayoms-users', JSON.stringify(users));
+}
+
+function normalizePhone(value) {
+  const digits = (value || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('233')) return `0${digits.slice(3)}`;
+  return digits.startsWith('0') ? digits : `0${digits}`;
+}
+
+function getStoredAuthUser() {
+  try {
+    return JSON.parse(localStorage.getItem('nayoms-current-user') || 'null');
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveStoredAuthUser(user) {
+  if (!user) {
+    localStorage.removeItem('nayoms-current-user');
+    return;
+  }
+  localStorage.setItem('nayoms-current-user', JSON.stringify(user));
+}
+
+function clearStoredAuthUser() {
+  localStorage.removeItem('nayoms-current-user');
+}
+
+function getStoredUserByPhone(phone) {
+  const targetPhone = normalizePhone(phone);
+  return getStoredUsers().find((user) => normalizePhone(user.phone) === targetPhone);
 }
 
 async function apiRequest(path, options = {}) {
@@ -875,29 +917,38 @@ function switchAuth(mode) {
   if (registerTab) registerTab.classList.toggle('active', mode === 'register');
   const otpSection = document.getElementById('otp-section');
   if (otpSection) otpSection.style.display = 'none';
+  showAuthForms();
 }
 
-function showProfile() {
+function showAuthForms() {
   const registerForm = document.getElementById('auth-register-form');
+  const loginForm = document.getElementById('auth-login-form');
   const profileForm = document.getElementById('auth-profile-form');
-  if (!registerForm || !profileForm) return;
+  if (!registerForm || !loginForm || !profileForm) return;
 
   if (state.currentUser) {
     registerForm.style.display = 'none';
+    loginForm.style.display = 'none';
     profileForm.style.display = 'block';
     document.getElementById('profile-name-display').textContent = state.currentUser.name || 'Customer';
     document.getElementById('profile-phone-display').textContent = state.currentUser.phone || '-';
     document.getElementById('profile-address-display').textContent = state.currentUser.address || '-';
     document.getElementById('profile-avatar').textContent = (state.currentUser.name || 'U').charAt(0).toUpperCase();
   } else {
-    registerForm.style.display = 'block';
+    const showLogin = state.authMode === 'login';
+    registerForm.style.display = showLogin ? 'none' : 'block';
+    loginForm.style.display = showLogin ? 'block' : 'none';
     profileForm.style.display = 'none';
   }
 }
 
+function showProfile() {
+  showAuthForms();
+}
+
 function startRegister() {
   const name = document.getElementById('reg-name').value.trim();
-  const phone = document.getElementById('reg-phone').value.trim();
+  const phone = normalizePhone(document.getElementById('reg-phone').value);
   const address = document.getElementById('reg-address').value.trim();
 
   if (!name || !phone) {
@@ -906,7 +957,7 @@ function startRegister() {
   }
 
   const users = getStoredUsers();
-  const existing = users.find((user) => user.phone === phone);
+  const existing = getStoredUserByPhone(phone);
   const profile = existing || {
     id: `user-${Date.now()}`,
     name,
@@ -921,8 +972,31 @@ function startRegister() {
   }
 
   state.currentUser = profile;
+  saveStoredAuthUser(profile);
+  showPage('account');
   showProfile();
-  showToast(state.authMode === 'login' ? 'Welcome back!' : 'Account ready!');
+  showToast(existing ? 'Welcome back!' : 'Account ready!');
+}
+
+function startLogin() {
+  const phone = normalizePhone(document.getElementById('login-phone').value);
+
+  if (!phone) {
+    showToast('Please enter your phone number');
+    return;
+  }
+
+  const existing = getStoredUserByPhone(phone);
+  if (!existing) {
+    showToast('No account found with that phone number');
+    return;
+  }
+
+  state.currentUser = existing;
+  saveStoredAuthUser(existing);
+  showPage('account');
+  showProfile();
+  showToast(`Welcome back, ${existing.name}!`);
 }
 
 function confirmCode() {
@@ -931,6 +1005,9 @@ function confirmCode() {
 
 function doLogout() {
   state.currentUser = null;
+  clearStoredAuthUser();
+  state.authMode = 'login';
+  showPage('account');
   showProfile();
   showToast('Signed out');
 }
@@ -1219,6 +1296,7 @@ window.renderProducts = renderProducts;
 window.startRegister = startRegister;
 window.confirmCode = confirmCode;
 window.doLogout = doLogout;
+window.startLogin = startLogin;
 window.addProduct = addProduct;
 window.deleteProduct = deleteProduct;
 window.sendNotification = sendNotification;
@@ -1228,14 +1306,31 @@ window.loadProducts = loadProducts;
 window.refreshOrders = refreshOrders;
 window.showToast = showToast;
 
+function restoreSavedSession() {
+  const savedUser = getStoredAuthUser();
+  if (!savedUser) return false;
+
+  const existing = getStoredUserByPhone(savedUser.phone || '');
+  if (!existing) {
+    clearStoredAuthUser();
+    return false;
+  }
+
+  state.currentUser = existing;
+  state.authMode = 'login';
+  showProfile();
+  return true;
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   updateCartCount();
   renderCart();
+  const restored = restoreSavedSession();
   showProfile();
   updateNotifyPreview();
   loadProducts();
   refreshOrders();
-  showPage('home');
+  showPage(restored ? 'account' : 'home');
 });
 </script>
 
