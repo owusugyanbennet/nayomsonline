@@ -361,8 +361,46 @@
   .admin-lock-card .section-sub { margin-bottom: 16px; }
 
   @media (max-width: 600px) {
+    nav {
+      height: auto;
+      padding: 12px 1rem;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-links {
+      width: 100%;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+    .nav-cart {
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    .auth-wrap {
+      padding: 20px 12px 40px;
+      align-items: flex-start;
+    }
+    .auth-card {
+      padding: 24px 16px;
+      border-radius: 12px;
+    }
+    .auth-tabs {
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      font-size: 12px;
+      padding: 8px 6px;
+    }
     .form-row { grid-template-columns: 1fr; }
-    .nav-links .nav-btn:not(.admin-btn) { display: none; }
   }
 </style>
 </head>
