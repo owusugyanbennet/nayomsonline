@@ -33,6 +33,10 @@ function sendJson(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
+function getDiscountPercent(status) {
+  return status === 'Available' || status === 'Out of Stock' ? 20 : 0;
+}
+
 function sendText(res, statusCode, payload, contentType = 'text/plain; charset=utf-8') {
   res.writeHead(statusCode, { 'Content-Type': contentType });
   res.end(payload);
@@ -75,12 +79,15 @@ function startServer(port) {
       try {
         const payload = await parseBody(req);
         const products = readJson(PRODUCTS_FILE);
+        const status = payload.status || 'Available';
+        const discountPercent = Number(payload.discountPercent ?? getDiscountPercent(status));
         const product = {
           id: `prod-${Date.now()}`,
           name: payload.name || 'Unnamed Product',
           category: payload.category || 'Other',
           price: Number(payload.price || 0),
-          status: payload.status || 'Available',
+          status,
+          discountPercent,
           description: payload.description || 'Imported product',
           emoji: payload.emoji || '📦',
           badge: payload.badge || '',
@@ -102,7 +109,9 @@ function startServer(port) {
         const products = readJson(PRODUCTS_FILE);
         const index = products.findIndex(product => product.id === id);
         if (index === -1) return sendJson(res, 404, { error: 'Product not found' });
-        products[index] = { ...products[index], ...payload, updatedAt: new Date().toISOString() };
+        const status = payload.status || products[index].status || 'Available';
+        const discountPercent = Number(payload.discountPercent ?? products[index].discountPercent ?? getDiscountPercent(status));
+        products[index] = { ...products[index], ...payload, status, discountPercent, updatedAt: new Date().toISOString() };
         writeJson(PRODUCTS_FILE, products);
         return sendJson(res, 200, products[index]);
       } catch (error) {

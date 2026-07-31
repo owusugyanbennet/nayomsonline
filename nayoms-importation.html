@@ -138,6 +138,13 @@
   .product-footer { display: flex; align-items: center; justify-content: space-between; }
   .product-price { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--navy); font-weight: 700; }
   .product-price span { font-size: 11px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .product-price-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .product-price-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .product-price-old { font-size: 11px; color: var(--muted); text-decoration: line-through; }
+  .discount-badge {
+    display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 50px;
+    background: #fee2e2; color: #b91c1c; text-transform: uppercase; letter-spacing: .5px;
+  }
   .add-cart-btn {
     background: var(--navy); color: var(--gold); border: none; border-radius: 8px;
     padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -579,8 +586,9 @@
         </div>
         <div class="form-row">
           <div class="form-group"><label class="form-label">Price (GHS)</label><input class="form-input" id="ap-price" type="number" placeholder="e.g. 350"/></div>
-          <div class="form-group"><label class="form-label">Status</label>
+              <div class="form-group"><label class="form-label">Status</label>
             <select class="form-select" id="ap-status"><option value="Available">Available</option><option value="Out of Stock">Out of Stock</option></select>
+            <div style="margin-top:6px;font-size:12px;color:var(--muted);">Products marked Available or Out of Stock automatically receive a 20% discount.</div>
           </div>
         </div>
         <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="ap-desc" placeholder="Short product description"/></div>
@@ -646,10 +654,14 @@
       <span class="cart-total-label">Total</span>
       <span class="cart-total-amount" id="cart-total-amt">GHS 0</span>
     </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button class="btn-secondary" style="flex:1;padding:10px 12px;font-size:12px;" onclick="saveCurrentCart()">💾 Save Cart</button>
+      <button class="btn-secondary" style="flex:1;padding:10px 12px;font-size:12px;" onclick="restoreSavedCart()">↺ Restore</button>
+    </div>
     <button class="whatsapp-btn" onclick="checkoutWhatsApp()">
       <span class="whatsapp-icon">💬</span> Pay via WhatsApp
     </button>
-    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px;">You'll be redirected to discuss payment terms with our team</p>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px;">Your cart can be saved and restored later for future purchases.</p>
   </div>
 </div>
 
@@ -728,6 +740,58 @@ function clearStoredAuthUser() {
   localStorage.removeItem('nayoms-current-user');
 }
 
+function getCurrentCartStorageKey() {
+  const authUser = state.currentUser || getStoredAuthUser();
+  const identity = authUser?.id || authUser?.phone || 'guest';
+  return `nayoms-cart-${identity}`;
+}
+
+function saveCurrentCart() {
+  const storageKey = getCurrentCartStorageKey();
+  if (!state.cart.length) {
+    localStorage.removeItem(storageKey);
+    showToast('Cart cleared');
+    return;
+  }
+  localStorage.setItem(storageKey, JSON.stringify(state.cart));
+  showToast('Cart saved for later');
+}
+
+function restoreSavedCart(silent = false) {
+  const storageKey = getCurrentCartStorageKey();
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) {
+      state.cart = [];
+      updateCartCount();
+      renderCart();
+      if (!silent) showToast('No saved cart found');
+      return false;
+    }
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      state.cart = [];
+      updateCartCount();
+      renderCart();
+      if (!silent) showToast('No saved cart found');
+      return false;
+    }
+
+    state.cart = parsed;
+    updateCartCount();
+    renderCart();
+    if (!silent) showToast('Saved cart restored');
+    return true;
+  } catch (error) {
+    state.cart = [];
+    updateCartCount();
+    renderCart();
+    if (!silent) showToast('Could not restore saved cart');
+    return false;
+  }
+}
+
 function getStoredUserByPhone(phone) {
   const targetPhone = normalizePhone(phone);
   return getStoredUsers().find((user) => normalizePhone(user.phone) === targetPhone);
@@ -750,12 +814,30 @@ async function apiRequest(path, options = {}) {
   return data;
 }
 
+function getProductDiscountPercent(product) {
+  const status = String(product?.status || 'Available').trim();
+  return status === 'Available' || status === 'Out of Stock' ? 20 : 0;
+}
+
+function getProductDisplayPrice(product) {
+  const originalPrice = Number(product.originalPrice ?? product.price ?? 0);
+  const discountPercent = Number(product.discountPercent ?? getProductDiscountPercent(product));
+  return discountPercent > 0 ? originalPrice * (1 - discountPercent / 100) : originalPrice;
+}
+
 function normalizeProduct(product) {
+  const originalPrice = Number(product.price || 0);
+  const discountPercent = Number(product.discountPercent ?? getProductDiscountPercent(product));
+  const discountedPrice = discountPercent > 0 ? originalPrice * (1 - discountPercent / 100) : originalPrice;
+
   return {
     id: product.id,
     name: product.name,
     cat: product.category || product.cat || 'Other',
-    price: Number(product.price || 0),
+    price: discountedPrice,
+    originalPrice,
+    discountPercent,
+    isDiscounted: discountPercent > 0,
     status: product.status || 'Available',
     desc: product.description || product.desc || '',
     emoji: product.emoji || product.emoji_icon || '📦',
@@ -803,9 +885,13 @@ function renderProducts(filter = 'all') {
         <div class="product-footer">
           <div>
             <div class="product-price">GHS ${Number(product.price).toLocaleString()}</div>
+            ${product.isDiscounted ? `<div class="product-price-old">Was GHS ${Number(product.originalPrice).toLocaleString()}</div>` : ''}
             <span class="status-badge ${product.status === 'Available' ? 'status-available' : 'status-out'}">${product.status}</span>
           </div>
-          <button class="add-cart-btn" onclick="addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})">Add</button>
+          <div class="product-price-meta">
+            ${product.isDiscounted ? '<span class="discount-badge">20% OFF</span>' : ''}
+            <button class="add-cart-btn" onclick="addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})">Add</button>
+          </div>
         </div>
       </div>
     </div>
@@ -887,14 +973,16 @@ function updateCartCount() {
 }
 
 function addToCart(product) {
+  const discountedPrice = getProductDisplayPrice(product);
   const existing = state.cart.find((item) => item.id === product.id);
   if (existing) {
     existing.qty += 1;
   } else {
-    state.cart.push({ ...product, qty: 1 });
+    state.cart.push({ ...product, price: discountedPrice, originalPrice: Number(product.originalPrice ?? product.price ?? 0), discountPercent: Number(product.discountPercent ?? getProductDiscountPercent(product)), qty: 1 });
   }
   updateCartCount();
   renderCart();
+  saveCurrentCart();
   showToast(`${product.name} added to cart`);
 }
 
@@ -904,12 +992,14 @@ function updateQty(productId, delta) {
     .filter((item) => item.qty > 0);
   updateCartCount();
   renderCart();
+  saveCurrentCart();
 }
 
 function removeFromCart(productId) {
   state.cart = state.cart.filter((item) => item.id !== productId);
   updateCartCount();
   renderCart();
+  saveCurrentCart();
 }
 
 function renderCart() {
@@ -1011,6 +1101,7 @@ function startRegister() {
 
   state.currentUser = profile;
   saveStoredAuthUser(profile);
+  restoreSavedCart(true);
   showPage('account');
   showProfile();
   showToast(existing ? 'Welcome back!' : 'Account ready!');
@@ -1032,6 +1123,7 @@ function startLogin() {
 
   state.currentUser = existing;
   saveStoredAuthUser(existing);
+  restoreSavedCart(true);
   showPage('account');
   showProfile();
   showToast(`Welcome back, ${existing.name}!`);
@@ -1084,6 +1176,8 @@ async function placeOrder(cartItems) {
     window.open(`https://wa.me/233505996190?text=${encodeURIComponent(message)}`, '_blank');
     state.cart = [];
     updateCartCount();
+    renderCart();
+    saveCurrentCart();
     closeCart();
     showToast('Order placed successfully');
     await refreshOrders();
@@ -1175,11 +1269,13 @@ async function addProduct() {
     });
   }
 
+  const status = document.getElementById('ap-status').value;
   const payload = {
     name: document.getElementById('ap-name').value.trim(),
     category: document.getElementById('ap-cat').value,
     price: Number(document.getElementById('ap-price').value || 0),
-    status: document.getElementById('ap-status').value,
+    status,
+    discountPercent: status === 'Available' || status === 'Out of Stock' ? 20 : 0,
     description: document.getElementById('ap-desc').value.trim(),
     emoji: document.getElementById('ap-emoji').value.trim() || '📦',
     badge: document.getElementById('ap-badge').value.trim(),
@@ -1249,7 +1345,10 @@ function renderAdminProducts() {
         <div style="font-size:11px;color:var(--muted);margin-top:2px;">${product.desc || 'Imported item'}</div>
       </td>
       <td>${product.cat}</td>
-      <td>GHS ${Number(product.price).toLocaleString()}</td>
+      <td>
+        <div>GHS ${Number(product.price).toLocaleString()}</div>
+        ${product.isDiscounted ? `<div style="font-size:11px;color:#dc2626;margin-top:2px;">20% OFF</div>` : ''}
+      </td>
       <td>${product.status}</td>
       <td>
         <button class="admin-action-btn btn-del" onclick="deleteProduct('${product.id}')">Remove</button>
@@ -1328,6 +1427,8 @@ window.closeCart = closeCart;
 window.addToCart = addToCart;
 window.updateQty = updateQty;
 window.removeFromCart = removeFromCart;
+window.saveCurrentCart = saveCurrentCart;
+window.restoreSavedCart = restoreSavedCart;
 window.checkoutWhatsApp = checkoutWhatsApp;
 window.filterProducts = filterProducts;
 window.renderProducts = renderProducts;
@@ -1364,6 +1465,7 @@ window.addEventListener('DOMContentLoaded', () => {
   updateCartCount();
   renderCart();
   const restored = restoreSavedSession();
+  restoreSavedCart(true);
   showProfile();
   updateNotifyPreview();
   loadProducts();
