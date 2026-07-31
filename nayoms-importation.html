@@ -824,21 +824,18 @@ function getProductDiscountPercent(product) {
 }
 
 function getProductDisplayPrice(product) {
-  const originalPrice = Number(product.originalPrice ?? product.price ?? 0);
-  const discountPercent = Number(product.discountPercent ?? getProductDiscountPercent(product));
-  return discountPercent > 0 ? originalPrice * (1 - discountPercent / 100) : originalPrice;
+  return Number(product.originalPrice ?? product.price ?? 0);
 }
 
 function normalizeProduct(product) {
   const originalPrice = Number(product.price || 0);
   const discountPercent = Number(product.discountPercent ?? getProductDiscountPercent(product));
-  const discountedPrice = discountPercent > 0 ? originalPrice * (1 - discountPercent / 100) : originalPrice;
 
   return {
     id: product.id,
     name: product.name,
     cat: product.category || product.cat || 'Other',
-    price: discountedPrice,
+    price: originalPrice,
     originalPrice,
     discountPercent,
     isDiscounted: discountPercent > 0,
@@ -889,11 +886,10 @@ function renderProducts(filter = 'all') {
         <div class="product-footer">
           <div>
             <div class="product-price">GHS ${Number(product.price).toLocaleString()}</div>
-            ${product.isDiscounted ? `<div class="product-price-old">Was GHS ${Number(product.originalPrice).toLocaleString()}</div>` : ''}
             <span class="status-badge ${product.status === 'Available' ? 'status-available' : 'status-out'}">${product.status}</span>
           </div>
           <div class="product-price-meta">
-            ${product.isDiscounted ? '<span class="discount-badge">20% OFF</span>' : ''}
+            ${product.isDiscounted ? '<span class="discount-badge">20% stock offer</span>' : ''}
             <button class="add-cart-btn" onclick="addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})">Add</button>
           </div>
         </div>
@@ -977,12 +973,12 @@ function updateCartCount() {
 }
 
 function addToCart(product) {
-  const discountedPrice = getProductDisplayPrice(product);
+  const basePrice = getProductDisplayPrice(product);
   const existing = state.cart.find((item) => item.id === product.id);
   if (existing) {
     existing.qty += 1;
   } else {
-    state.cart.push({ ...product, price: discountedPrice, originalPrice: Number(product.originalPrice ?? product.price ?? 0), discountPercent: Number(product.discountPercent ?? getProductDiscountPercent(product)), qty: 1 });
+    state.cart.push({ ...product, price: basePrice, originalPrice: Number(product.originalPrice ?? product.price ?? 0), discountPercent: Number(product.discountPercent ?? getProductDiscountPercent(product)), qty: 1 });
   }
   updateCartCount();
   renderCart();
@@ -1397,7 +1393,7 @@ function renderAdminProducts() {
       <td>${product.cat}</td>
       <td>
         <div>GHS ${Number(product.price).toLocaleString()}</div>
-        ${product.isDiscounted ? `<div style="font-size:11px;color:#dc2626;margin-top:2px;">20% OFF</div>` : ''}
+        ${product.isDiscounted ? `<div style="font-size:11px;color:#dc2626;margin-top:2px;">20% stock offer</div>` : ''}
       </td>
       <td>${product.status}</td>
       <td>
