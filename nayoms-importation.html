@@ -604,7 +604,10 @@
             <img id="ap-image-preview-img" alt="Preview" style="max-width:100%;max-height:180px;border-radius:10px;border:1px solid #e0e0e0;"/>
           </div>
         </div>
-        <button class="btn-primary" onclick="addProduct()" style="margin-top:8px;">➕ Add Product</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button class="btn-primary" onclick="addProduct()" id="product-form-submit">➕ Add Product</button>
+          <button class="btn-secondary" onclick="cancelProductEdit()" id="product-form-cancel" style="display:none;">✕ Cancel Edit</button>
+        </div>
       </div>
       <table class="admin-table" id="admin-product-table">
         <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
@@ -687,7 +690,8 @@ const state = {
   orders: [],
   currentUser: null,
   authMode: 'login',
-  isAdminAuthenticated: sessionStorage.getItem('nayoms-admin-auth') === 'true'
+  isAdminAuthenticated: sessionStorage.getItem('nayoms-admin-auth') === 'true',
+  editingProductId: null
 };
 
 const ADMIN_PASSWORD = 'NAYOMS2026';
@@ -1255,6 +1259,55 @@ function previewSelectedImage() {
   reader.readAsDataURL(file);
 }
 
+function setProductForm(product) {
+  if (!product) {
+    resetProductForm();
+    return;
+  }
+
+  document.getElementById('ap-name').value = product.name || '';
+  document.getElementById('ap-cat').value = product.cat || 'Fashion';
+  document.getElementById('ap-price').value = product.originalPrice ?? product.price ?? '';
+  document.getElementById('ap-status').value = product.status || 'Available';
+  document.getElementById('ap-desc').value = product.desc || '';
+  document.getElementById('ap-emoji').value = product.emoji || '📦';
+  document.getElementById('ap-badge').value = product.badge || '';
+  document.getElementById('ap-image').value = '';
+  document.getElementById('ap-image-url').value = product.image || '';
+  document.getElementById('ap-image-preview').style.display = product.image ? 'block' : 'none';
+  document.getElementById('ap-image-preview-img').src = product.image || '';
+}
+
+function resetProductForm() {
+  document.getElementById('ap-name').value = '';
+  document.getElementById('ap-price').value = '';
+  document.getElementById('ap-desc').value = '';
+  document.getElementById('ap-emoji').value = '';
+  document.getElementById('ap-badge').value = '';
+  document.getElementById('ap-image').value = '';
+  document.getElementById('ap-image-url').value = '';
+  document.getElementById('ap-image-preview').style.display = 'none';
+  document.getElementById('product-form-submit').textContent = '➕ Add Product';
+  document.getElementById('product-form-cancel').style.display = 'none';
+  state.editingProductId = null;
+}
+
+function editProduct(productId) {
+  const product = state.products.find((item) => item.id === productId);
+  if (!product) return;
+
+  state.editingProductId = productId;
+  setProductForm(product);
+  document.getElementById('product-form-submit').textContent = '💾 Save Changes';
+  document.getElementById('product-form-cancel').style.display = 'inline-block';
+  document.getElementById('ap-name').focus();
+}
+
+function cancelProductEdit() {
+  resetProductForm();
+  showToast('Edit cancelled');
+}
+
 async function addProduct() {
   const file = document.getElementById('ap-image').files?.[0];
   const imageUrl = document.getElementById('ap-image-url').value.trim();
@@ -1270,6 +1323,7 @@ async function addProduct() {
   }
 
   const status = document.getElementById('ap-status').value;
+  const existingProduct = state.editingProductId ? state.products.find((item) => item.id === state.editingProductId) : null;
   const payload = {
     name: document.getElementById('ap-name').value.trim(),
     category: document.getElementById('ap-cat').value,
@@ -1279,7 +1333,7 @@ async function addProduct() {
     description: document.getElementById('ap-desc').value.trim(),
     emoji: document.getElementById('ap-emoji').value.trim() || '📦',
     badge: document.getElementById('ap-badge').value.trim(),
-    image: imageData || imageUrl || ''
+    image: imageData || imageUrl || existingProduct?.image || ''
   };
 
   if (!payload.name) {
@@ -1288,21 +1342,17 @@ async function addProduct() {
   }
 
   try {
-    const saved = await apiRequest('/api/products', { method: 'POST', body: payload });
-    document.getElementById('ap-name').value = '';
-    document.getElementById('ap-price').value = '';
-    document.getElementById('ap-desc').value = '';
-    document.getElementById('ap-emoji').value = '';
-    document.getElementById('ap-badge').value = '';
-    document.getElementById('ap-image').value = '';
-    document.getElementById('ap-image-url').value = '';
-    document.getElementById('ap-image-preview').style.display = 'none';
+    const saved = state.editingProductId
+      ? await apiRequest(`/api/products/${state.editingProductId}`, { method: 'PUT', body: payload })
+      : await apiRequest('/api/products', { method: 'POST', body: payload });
+
+    resetProductForm();
     await loadProducts();
-    showToast('Product saved successfully');
+    showToast(state.editingProductId ? 'Product updated successfully' : 'Product saved successfully');
     return saved.id;
   } catch (error) {
     console.error(error);
-    showToast('Could not save product');
+    showToast(state.editingProductId ? 'Could not update product' : 'Could not save product');
     return null;
   }
 }
@@ -1351,6 +1401,7 @@ function renderAdminProducts() {
       </td>
       <td>${product.status}</td>
       <td>
+        <button class="admin-action-btn btn-edit" onclick="editProduct('${product.id}')">Edit</button>
         <button class="admin-action-btn btn-del" onclick="deleteProduct('${product.id}')">Remove</button>
       </td>
     </tr>
@@ -1437,6 +1488,8 @@ window.confirmCode = confirmCode;
 window.doLogout = doLogout;
 window.startLogin = startLogin;
 window.addProduct = addProduct;
+window.editProduct = editProduct;
+window.cancelProductEdit = cancelProductEdit;
 window.deleteProduct = deleteProduct;
 window.sendNotification = sendNotification;
 window.updateNotifyPreview = updateNotifyPreview;
