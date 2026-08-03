@@ -4,7 +4,7 @@ const path = require('path');
 
 const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.PORT || 3000);
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.NAYOMS_DATA_DIR ? path.resolve(process.env.NAYOMS_DATA_DIR) : path.join(__dirname, 'data');
 const PRODUCTS_FILE = path.join(DATA_DIR, 'products.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const HTML_FILE = path.join(__dirname, 'nayoms-importation.html');
@@ -40,6 +40,24 @@ function getDiscountPercent(status) {
 function sendText(res, statusCode, payload, contentType = 'text/plain; charset=utf-8') {
   res.writeHead(statusCode, { 'Content-Type': contentType });
   res.end(payload);
+}
+
+function normalizeImages(payload, existingProduct = {}) {
+  const entries = [];
+  if (Array.isArray(payload.images)) {
+    entries.push(...payload.images);
+  } else if (payload.images) {
+    entries.push(payload.images);
+  }
+  if (payload.image) entries.push(payload.image);
+  if (payload.imageUrl) entries.push(payload.imageUrl);
+  if (existingProduct?.images?.length) entries.push(...existingProduct.images);
+  if (existingProduct?.image) entries.push(existingProduct.image);
+
+  return [...new Set(entries
+    .flatMap((entry) => String(entry).split(/\r?\n|,/))
+    .map((entry) => entry.trim())
+    .filter(Boolean))];
 }
 
 function parseBody(req) {
@@ -81,6 +99,7 @@ function startServer(port) {
         const products = readJson(PRODUCTS_FILE);
         const status = payload.status || 'Available';
         const discountPercent = Number(payload.discountPercent ?? getDiscountPercent(status));
+        const images = normalizeImages(payload);
         const product = {
           id: `prod-${Date.now()}`,
           name: payload.name || 'Unnamed Product',
@@ -91,7 +110,8 @@ function startServer(port) {
           description: payload.description || 'Imported product',
           emoji: payload.emoji || '📦',
           badge: payload.badge || '',
-          image: payload.image || '',
+          image: images[0] || '',
+          images,
           createdAt: new Date().toISOString()
         };
         products.unshift(product);
@@ -111,7 +131,16 @@ function startServer(port) {
         if (index === -1) return sendJson(res, 404, { error: 'Product not found' });
         const status = payload.status || products[index].status || 'Available';
         const discountPercent = Number(payload.discountPercent ?? products[index].discountPercent ?? getDiscountPercent(status));
-        products[index] = { ...products[index], ...payload, status, discountPercent, updatedAt: new Date().toISOString() };
+        const images = normalizeImages(payload, products[index]);
+        products[index] = {
+          ...products[index],
+          ...payload,
+          status,
+          discountPercent,
+          image: images[0] || payload.image || products[index].image || '',
+          images,
+          updatedAt: new Date().toISOString()
+        };
         writeJson(PRODUCTS_FILE, products);
         return sendJson(res, 200, products[index]);
       } catch (error) {
@@ -140,11 +169,32 @@ function startServer(port) {
         const order = {
           id: `ord-${Date.now()}`,
           ...payload,
+          status: payload.status || 'Pending',
           createdAt: new Date().toISOString()
         };
         orders.unshift(order);
         writeJson(ORDERS_FILE, orders);
         return sendJson(res, 201, order);
+      } catch (error) {
+        return sendJson(res, 400, { error: error.message });
+      }
+    }
+
+    if (req.method === 'PUT' && url.pathname.startsWith('/api/orders/')) {
+      try {
+        const id = url.pathname.split('/').pop();
+        const payload = await parseBody(req);
+        const orders = readJson(ORDERS_FILE);
+        const index = orders.findIndex((order) => order.id === id);
+        if (index === -1) return sendJson(res, 404, { error: 'Order not found' });
+        orders[index] = {
+          ...orders[index],
+          ...payload,
+          status: payload.status || orders[index].status || 'Pending',
+          updatedAt: new Date().toISOString()
+        };
+        writeJson(ORDERS_FILE, orders);
+        return sendJson(res, 200, orders[index]);
       } catch (error) {
         return sendJson(res, 400, { error: error.message });
       }
@@ -173,9 +223,20 @@ function startServer(port) {
     process.exit(1);
   });
 
-  server.listen(port, HOST, () => {
-    console.log(`NAYOMS full-stack server running on http://${HOST}:${port}`);
+  const ready = new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, HOST, () => {
+      server.off('error', reject);
+      console.log(`NAYOMS full-stack server running on http://${HOST}:${port}`);
+      resolve(server);
+    });
   });
+
+  return ready;
 }
 
-startServer(PORT);
+if (require.main === module) {
+  startServer(PORT);
+}
+
+module.exports = { startServer };

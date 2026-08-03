@@ -40,7 +40,7 @@ test('admin can update order status and products can store multiple images', asy
 
   delete require.cache[require.resolve('../server')];
   const { startServer } = require('../server');
-  const server = startServer(0);
+  const server = await startServer(0);
   const address = server.address();
   const serverUrl = { port: address.port };
 

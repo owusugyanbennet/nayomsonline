@@ -124,8 +124,9 @@
   }
   .product-img-emoji { font-size: 56px; }
   .product-img-photo {
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    width: 100%; height: 100%; object-fit: cover; display: none;
   }
+  .product-img-photo.active { display: block; }
   .product-badge {
     position: absolute; top: 10px; right: 10px;
     background: var(--gold); color: var(--navy); font-size: 10px; font-weight: 700;
@@ -831,6 +832,10 @@ function normalizeProduct(product) {
   const originalPrice = Number(product.price || 0);
   const discountPercent = Number(product.discountPercent ?? getProductDiscountPercent(product));
 
+  const imageCandidates = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+  const primaryImage = String(product.image || imageCandidates[0] || '').trim();
+  const normalizedImages = imageCandidates.length ? imageCandidates : (primaryImage ? [primaryImage] : []);
+
   return {
     id: product.id,
     name: product.name,
@@ -843,7 +848,8 @@ function normalizeProduct(product) {
     desc: product.description || product.desc || '',
     emoji: product.emoji || product.emoji_icon || '📦',
     badge: product.badge || '',
-    image: product.image || ''
+    image: primaryImage,
+    images: normalizedImages
   };
 }
 
@@ -877,7 +883,7 @@ function renderProducts(filter = 'all') {
   grid.innerHTML = products.map((product) => `
     <div class="product-card">
       <div class="product-img">
-        ${product.image ? `<img class="product-img-photo" src="${product.image}" alt="${product.name}"/>` : `<div class="product-img-emoji">${product.emoji || '📦'}</div>`}
+        ${product.images?.length ? product.images.map((img, idx) => `<img class="product-img-photo ${idx === 0 ? 'active' : ''}" src="${img}" alt="${product.name} ${idx + 1}"/>`).join('') : (product.image ? `<img class="product-img-photo active" src="${product.image}" alt="${product.name}"/>` : `<div class="product-img-emoji">${product.emoji || '📦'}</div>`)}
         ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
       </div>
       <div class="product-info">
@@ -896,6 +902,21 @@ function renderProducts(filter = 'all') {
       </div>
     </div>
   `).join('');
+  initProductGallery();
+}
+
+function initProductGallery() {
+  document.querySelectorAll('.product-img').forEach((container) => {
+    const slides = Array.from(container.querySelectorAll('.product-img-photo'));
+    if (slides.length <= 1) return;
+    let index = 0;
+    const cycle = () => {
+      index = (index + 1) % slides.length;
+      slides.forEach((slide, slideIndex) => slide.classList.toggle('active', slideIndex === index));
+    };
+    clearInterval(container.dataset.galleryTimer);
+    container.dataset.galleryTimer = setInterval(cycle, 3000);
+  });
 }
 
 function filterProducts(value) {
@@ -1225,7 +1246,7 @@ function renderOrders() {
           <div class="order-id">${order.order_ref}</div>
           <div style="font-size:13px;color:var(--navy);margin-top:4px;">${order.customer_name}</div>
         </div>
-        <div class="order-status status-pending">${order.status || 'Pending'}</div>
+        <div class="order-status ${getOrderStatusClass(order.status)}">${order.status || 'Pending'}</div>
       </div>
       <div class="order-items-list">${(order.items || []).map((item) => `${item.product_name} × ${item.quantity}`).join(', ')}</div>
       <div class="order-footer">
@@ -1270,6 +1291,7 @@ function setProductForm(product) {
   document.getElementById('ap-badge').value = product.badge || '';
   document.getElementById('ap-image').value = '';
   document.getElementById('ap-image-url').value = product.image || '';
+  document.getElementById('ap-images').value = (product.images || [product.image]).filter(Boolean).slice(1).join('\n');
   document.getElementById('ap-image-preview').style.display = product.image ? 'block' : 'none';
   document.getElementById('ap-image-preview-img').src = product.image || '';
 }
@@ -1282,6 +1304,7 @@ function resetProductForm() {
   document.getElementById('ap-badge').value = '';
   document.getElementById('ap-image').value = '';
   document.getElementById('ap-image-url').value = '';
+  document.getElementById('ap-images').value = '';
   document.getElementById('ap-image-preview').style.display = 'none';
   document.getElementById('product-form-submit').textContent = '➕ Add Product';
   document.getElementById('product-form-cancel').style.display = 'none';
@@ -1320,6 +1343,14 @@ async function addProduct() {
 
   const status = document.getElementById('ap-status').value;
   const existingProduct = state.editingProductId ? state.products.find((item) => item.id === state.editingProductId) : null;
+  const extraImages = document.getElementById('ap-images').value
+    .split(/\r?\n|,/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  const images = [imageData || imageUrl || existingProduct?.image || '']
+    .concat(extraImages)
+    .filter(Boolean)
+    .filter((value, index, array) => array.indexOf(value) === index);
   const payload = {
     name: document.getElementById('ap-name').value.trim(),
     category: document.getElementById('ap-cat').value,
@@ -1329,7 +1360,8 @@ async function addProduct() {
     description: document.getElementById('ap-desc').value.trim(),
     emoji: document.getElementById('ap-emoji').value.trim() || '📦',
     badge: document.getElementById('ap-badge').value.trim(),
-    image: imageData || imageUrl || existingProduct?.image || ''
+    image: images[0] || '',
+    images
   };
 
   if (!payload.name) {
@@ -1404,6 +1436,28 @@ function renderAdminProducts() {
   `).join('');
 }
 
+function getOrderStatusClass(status = 'Pending') {
+  const normalized = String(status || 'Pending').toLowerCase();
+  if (normalized.includes('processing')) return 'status-processing';
+  if (normalized.includes('shipped')) return 'status-shipped';
+  if (normalized.includes('delivered')) return 'status-delivered';
+  return 'status-pending';
+}
+
+async function updateOrderStatus(orderId) {
+  const select = document.getElementById(`order-status-${orderId}`);
+  if (!select) return;
+  const nextStatus = select.value;
+  try {
+    await apiRequest(`/api/orders/${orderId}`, { method: 'PUT', body: { status: nextStatus } });
+    await refreshOrders();
+    showToast('Order status updated');
+  } catch (error) {
+    console.error(error);
+    showToast('Could not update order status');
+  }
+}
+
 function renderAdminOrders() {
   const body = document.getElementById('admin-orders-tbody');
   if (!body) return;
@@ -1413,8 +1467,13 @@ function renderAdminOrders() {
       <td>${order.customer_name}</td>
       <td>${(order.items || []).map((item) => `${item.product_name} × ${item.quantity}`).join(', ')}</td>
       <td>GHS ${Number(order.total_amount || 0).toLocaleString()}</td>
-      <td>${order.status || 'Pending'}</td>
-      <td><button class="admin-action-btn btn-save" onclick="showToast('Order status updates are wired to your backend')">Update</button></td>
+      <td><span class="order-status ${getOrderStatusClass(order.status)}">${order.status || 'Pending'}</span></td>
+      <td>
+        <select class="form-select" id="order-status-${order.id}" style="min-width:140px; margin-bottom:8px;">
+          ${['Pending', 'Processing', 'Shipped', 'Delivered'].map((status) => `<option value="${status}" ${order.status === status ? 'selected' : ''}>${status}</option>`).join('')}
+        </select>
+        <button class="admin-action-btn btn-save" onclick="updateOrderStatus('${order.id}')">Save</button>
+      </td>
     </tr>
   `).join('');
 }
@@ -1492,6 +1551,7 @@ window.updateNotifyPreview = updateNotifyPreview;
 window.placeOrder = placeOrder;
 window.loadProducts = loadProducts;
 window.refreshOrders = refreshOrders;
+window.updateOrderStatus = updateOrderStatus;
 window.showToast = showToast;
 
 function restoreSavedSession() {
