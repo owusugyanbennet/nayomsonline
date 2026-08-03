@@ -598,11 +598,12 @@
           <div class="form-group"><label class="form-label">Badge (optional)</label><input class="form-input" id="ap-badge" placeholder="e.g. Sale, New"/></div>
         </div>
         <div class="form-group">
-          <label class="form-label">Product Image</label>
-          <input class="form-input" id="ap-image" type="file" accept="image/*" onchange="previewSelectedImage()"/>
-          <input class="form-input" id="ap-image-url" type="url" placeholder="Or paste an image URL (Cloudinary, etc.)" style="margin-top:8px;"/>
+          <label class="form-label">Product Images</label>
+          <input class="form-input" id="ap-image" type="file" accept="image/*" multiple onchange="previewSelectedImage()"/>
+          <input class="form-input" id="ap-image-url" type="url" placeholder="Or paste a main image URL" style="margin-top:8px;"/>
+          <textarea class="form-input" id="ap-images" rows="4" placeholder="Paste extra image URLs (one per line or comma-separated)" style="margin-top:8px;resize:vertical;"></textarea>
           <div id="ap-image-preview" style="display:none;margin-top:8px;">
-            <img id="ap-image-preview-img" alt="Preview" style="max-width:100%;max-height:180px;border-radius:10px;border:1px solid #e0e0e0;"/>
+            <div id="ap-image-preview-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;"></div>
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
@@ -1260,20 +1261,36 @@ function renderOrders() {
 function previewSelectedImage() {
   const input = document.getElementById('ap-image');
   const preview = document.getElementById('ap-image-preview');
-  const previewImg = document.getElementById('ap-image-preview-img');
-  const file = input?.files?.[0];
+  const previewGrid = document.getElementById('ap-image-preview-grid');
+  const files = Array.from(input?.files || []);
 
-  if (!file) {
+  if (!files.length) {
     preview.style.display = 'none';
+    previewGrid.innerHTML = '';
     return;
   }
 
-  const reader = new FileReader();
-  reader.onload = () => {
-    previewImg.src = reader.result;
-    preview.style.display = 'block';
-  };
-  reader.readAsDataURL(file);
+  previewGrid.innerHTML = '';
+  files.forEach((file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const wrap = document.createElement('div');
+      wrap.style.border = '1px solid #e0e0e0';
+      wrap.style.borderRadius = '8px';
+      wrap.style.overflow = 'hidden';
+      wrap.style.background = '#fff';
+      const img = document.createElement('img');
+      img.src = reader.result;
+      img.alt = file.name;
+      img.style.width = '100%';
+      img.style.height = '100px';
+      img.style.objectFit = 'cover';
+      wrap.appendChild(img);
+      previewGrid.appendChild(wrap);
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 function setProductForm(product) {
@@ -1293,7 +1310,7 @@ function setProductForm(product) {
   document.getElementById('ap-image-url').value = product.image || '';
   document.getElementById('ap-images').value = (product.images || [product.image]).filter(Boolean).slice(1).join('\n');
   document.getElementById('ap-image-preview').style.display = product.image ? 'block' : 'none';
-  document.getElementById('ap-image-preview-img').src = product.image || '';
+  document.getElementById('ap-image-preview-grid').innerHTML = product.image ? '<div style="border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;background:#fff;"><img src="' + product.image + '" alt="preview" style="width:100%;height:100px;object-fit:cover;"/></div>' : '';
 }
 
 function resetProductForm() {
@@ -1306,6 +1323,7 @@ function resetProductForm() {
   document.getElementById('ap-image-url').value = '';
   document.getElementById('ap-images').value = '';
   document.getElementById('ap-image-preview').style.display = 'none';
+  document.getElementById('ap-image-preview-grid').innerHTML = '';
   document.getElementById('product-form-submit').textContent = '➕ Add Product';
   document.getElementById('product-form-cancel').style.display = 'none';
   state.editingProductId = null;
@@ -1328,17 +1346,18 @@ function cancelProductEdit() {
 }
 
 async function addProduct() {
-  const file = document.getElementById('ap-image').files?.[0];
+  const files = Array.from(document.getElementById('ap-image').files || []);
   const imageUrl = document.getElementById('ap-image-url').value.trim();
-  let imageData = '';
+  const imageDataList = [];
 
-  if (file) {
-    imageData = await new Promise((resolve, reject) => {
+  for (const file of files) {
+    const imageData = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
       reader.onerror = () => reject(new Error('Image read failed'));
       reader.readAsDataURL(file);
     });
+    imageDataList.push(imageData);
   }
 
   const status = document.getElementById('ap-status').value;
@@ -1347,7 +1366,8 @@ async function addProduct() {
     .split(/\r?\n|,/)
     .map((entry) => entry.trim())
     .filter(Boolean);
-  const images = [imageData || imageUrl || existingProduct?.image || '']
+  const images = [imageUrl || existingProduct?.image || '']
+    .concat(imageDataList)
     .concat(extraImages)
     .filter(Boolean)
     .filter((value, index, array) => array.indexOf(value) === index);
