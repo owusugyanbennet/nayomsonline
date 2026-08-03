@@ -34,7 +34,7 @@ function requestJson(serverUrl, pathName, options = {}) {
   });
 }
 
-test('admin can update order status and products can store multiple images', async () => {
+test('admin can update order status and products can store image data URLs', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nayoms-test-'));
   process.env.NAYOMS_DATA_DIR = tempDir;
 
@@ -72,11 +72,13 @@ test('admin can update order status and products can store multiple images', asy
         price: 120,
         status: 'Available',
         description: 'A test item',
+        image: 'data:image/png;base64,AAAA',
         images: ['https://img/one.jpg', 'https://img/two.jpg']
       }
     });
     assert.equal(productResponse.statusCode, 201);
-    assert.deepEqual(productResponse.body.images, ['https://img/one.jpg', 'https://img/two.jpg']);
+    assert.deepEqual(productResponse.body.images, ['https://img/one.jpg', 'https://img/two.jpg', 'data:image/png;base64,AAAA']);
+    assert.equal(productResponse.body.image, 'https://img/one.jpg');
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tempDir, { recursive: true, force: true });

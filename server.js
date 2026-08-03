@@ -42,6 +42,11 @@ function sendText(res, statusCode, payload, contentType = 'text/plain; charset=u
   res.end(payload);
 }
 
+function isValidImageEntry(entry) {
+  const normalized = String(entry || '').trim();
+  return Boolean(normalized && (normalized.startsWith('data:image/') || normalized.startsWith('http://') || normalized.startsWith('https://')));
+}
+
 function normalizeImages(payload, existingProduct = {}) {
   const entries = [];
   if (Array.isArray(payload.images)) {
@@ -51,15 +56,12 @@ function normalizeImages(payload, existingProduct = {}) {
   }
   if (payload.image) entries.push(payload.image);
   if (payload.imageUrl) entries.push(payload.imageUrl);
-  if (existingProduct?.images?.length) entries.push(...existingProduct.images);
+  if (Array.isArray(existingProduct?.images)) entries.push(...existingProduct.images);
   if (existingProduct?.image) entries.push(existingProduct.image);
 
-  const cleaned = [...new Set(entries
-    .flatMap((entry) => String(entry).split(/\r?\n|,/))
-    .map((entry) => entry.trim())
-    .filter(Boolean))];
-
-  return cleaned.filter((entry) => entry.startsWith('data:image/') || entry.startsWith('http://') || entry.startsWith('https://'));
+  return [...new Set(entries
+    .map((entry) => String(entry).trim())
+    .filter(isValidImageEntry))];
 }
 
 function parseBody(req) {

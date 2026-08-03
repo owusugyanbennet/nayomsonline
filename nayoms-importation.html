@@ -833,8 +833,8 @@ function normalizeProduct(product) {
   const discountPercent = Number(product.discountPercent ?? getProductDiscountPercent(product));
 
   const imageCandidates = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
-  const primaryImage = String(product.image || imageCandidates[0] || '').trim();
-  const normalizedImages = (imageCandidates.length ? imageCandidates : (primaryImage ? [primaryImage] : []))
+  const rawPrimaryImage = String(product.image || imageCandidates[0] || '').trim();
+  const normalizedImages = [rawPrimaryImage, ...imageCandidates.filter((item) => String(item || '').trim() !== rawPrimaryImage)]
     .map((item) => String(item || '').trim())
     .filter((item) => item && (item.startsWith('data:image/') || item.startsWith('http://') || item.startsWith('https://')));
   const safePrimaryImage = normalizedImages[0] || '';
@@ -886,7 +886,7 @@ function renderProducts(filter = 'all') {
   grid.innerHTML = products.map((product) => `
     <div class="product-card">
       <div class="product-img">
-        ${product.images?.length ? product.images.map((img, idx) => `<img class="product-img-photo ${idx === 0 ? 'active' : ''}" src="${img}" alt="${product.name} ${idx + 1}" onerror="this.style.display='none'"/>`).join('') : (product.image ? `<img class="product-img-photo active" src="${product.image}" alt="${product.name}" onerror="this.style.display='none'"/>` : `<div class="product-img-emoji">${product.emoji || '📦'}</div>`)}
+        ${product.images?.length ? product.images.map((img, idx) => `<img class="product-img-photo ${idx === 0 ? 'active' : ''}" src="${img}" alt="${product.name} ${idx + 1}" onerror="this.style.display='none'" loading="lazy"/>`).join('') : (product.image ? `<img class="product-img-photo active" src="${product.image}" alt="${product.name}" onerror="this.style.display='none'" loading="lazy"/>` : `<div class="product-img-emoji">${product.emoji || '📦'}</div>`)}
         ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
       </div>
       <div class="product-info">
