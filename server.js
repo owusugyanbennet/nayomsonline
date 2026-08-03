@@ -54,10 +54,12 @@ function normalizeImages(payload, existingProduct = {}) {
   if (existingProduct?.images?.length) entries.push(...existingProduct.images);
   if (existingProduct?.image) entries.push(existingProduct.image);
 
-  return [...new Set(entries
+  const cleaned = [...new Set(entries
     .flatMap((entry) => String(entry).split(/\r?\n|,/))
     .map((entry) => entry.trim())
     .filter(Boolean))];
+
+  return cleaned.filter((entry) => entry.startsWith('data:image/') || entry.startsWith('http://') || entry.startsWith('https://'));
 }
 
 function parseBody(req) {
