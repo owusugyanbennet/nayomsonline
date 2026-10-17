@@ -54,6 +54,9 @@
     cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .2s;
   }
   .nav-cart:hover { background: var(--gold-light); }
+  .nav-btn:focus-visible, .nav-cart:focus-visible, .btn-primary:focus-visible, .btn-secondary:focus-visible {
+    outline: 3px solid var(--gold-light); outline-offset: 2px;
+  }
   .cart-count {
     background: var(--navy); color: var(--gold); border-radius: 50%;
     width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center;
@@ -151,7 +154,8 @@
     padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
     font-family: 'DM Sans', sans-serif; transition: background .2s;
   }
-  .add-cart-btn:hover { background: var(--gold); color: var(--navy); }
+  .add-cart-btn:hover:not(:disabled) { background: var(--gold); color: var(--navy); }
+  .add-cart-btn:disabled { cursor: not-allowed; opacity: .6; }
   .status-badge {
     display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px;
     border-radius: 50px; text-transform: capitalize;
@@ -257,6 +261,8 @@
   }
   .form-submit:hover { background: var(--navy-mid); }
   .form-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+  .auth-link { color: var(--navy-mid); cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .auth-link:hover { color: var(--gold); }
 
   /* ── ORDERS ── */
   .order-card {
@@ -493,10 +499,15 @@
         <div class="form-group">
           <label class="form-label">Phone Number</label>
           <div class="phone-prefix">🇬🇭 +233 &nbsp;
-            <input id="login-phone" type="tel" style="border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;flex:1;width:100%;" placeholder="0XX XXX XXXX"/>
+            <input id="login-phone" type="tel" autocomplete="tel-national" style="border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;flex:1;width:100%;" placeholder="0XX XXX XXXX"/>
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input class="form-input" id="login-password" type="password" autocomplete="current-password" placeholder="Your password"/>
+        </div>
         <button class="form-submit" onclick="startLogin()">Sign In to My Account</button>
+        <p class="form-note"><span class="auth-link" onclick="switchAuth('forgot')">Forgot your password?</span></p>
         <p class="form-note">New here? <span style="color:var(--gold);cursor:pointer;font-weight:600;" onclick="switchAuth('register')">Create account</span></p>
       </div>
 
@@ -509,8 +520,12 @@
         <div class="form-group">
           <label class="form-label">Phone Number</label>
           <div class="phone-prefix">🇬🇭 +233 &nbsp;
-            <input id="reg-phone" type="tel" style="border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;flex:1;width:100%;" placeholder="0XX XXX XXXX"/>
+            <input id="reg-phone" type="tel" autocomplete="tel-national" style="border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;flex:1;width:100%;" placeholder="0XX XXX XXXX"/>
           </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <input class="form-input" id="reg-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"/>
         </div>
         <div class="form-group">
           <label class="form-label">Delivery Address</label>
@@ -519,15 +534,42 @@
 
         <div id="otp-section" style="display:none;">
           <div class="form-group">
-            <label class="form-label">Verification Code (SMS)</label>
-            <input class="form-input" type="text" id="reg-otp" placeholder="Enter 6-digit code" maxlength="6"/>
+            <label class="form-label" for="reg-otp">Verification Code (SMS)</label>
+            <input class="form-input" type="text" id="reg-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-digit code" maxlength="6"/>
           </div>
           <button class="form-submit" onclick="confirmCode()">Verify & Create Account</button>
+          <p class="form-note"><span class="auth-link" onclick="startRegister()">Send a new code</span></p>
         </div>
 
         <button class="form-submit" id="send-code-btn" onclick="startRegister()">Create My Account</button>
 
         <p class="form-note">Already have an account? <span style="color:var(--gold);cursor:pointer;font-weight:600;" onclick="switchAuth('login')">Sign in</span></p>
+      </div>
+
+      <!-- Password recovery -->
+      <div id="auth-reset-form" style="display:none;">
+        <div class="section-title" style="font-size:22px;">Reset your password</div>
+        <div class="section-sub" style="margin:8px 0 20px;">We’ll text a verification code to the phone number on your account.</div>
+        <div class="form-group">
+          <label class="form-label" for="reset-phone">Phone Number</label>
+          <div class="phone-prefix">🇬🇭 +233 &nbsp;
+            <input id="reset-phone" type="tel" autocomplete="tel-national" style="border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;flex:1;width:100%;" placeholder="0XX XXX XXXX"/>
+          </div>
+        </div>
+        <button class="form-submit" onclick="startPasswordReset()">Send Verification Code</button>
+        <div id="reset-otp-section" style="display:none;">
+          <div class="form-group" style="margin-top:16px;">
+            <label class="form-label" for="reset-otp">Verification Code</label>
+            <input class="form-input" id="reset-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit code"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reset-password">New Password</label>
+            <input class="form-input" id="reset-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"/>
+          </div>
+          <button class="form-submit" onclick="finishPasswordReset()">Verify & Change Password</button>
+          <p class="form-note"><span class="auth-link" onclick="startPasswordReset()">Send a new code</span></p>
+        </div>
+        <p class="form-note"><span class="auth-link" onclick="switchAuth('login')">Back to sign in</span></p>
       </div>
 
       <!-- Profile (shown after login) -->
@@ -691,11 +733,11 @@ const state = {
   orders: [],
   currentUser: null,
   authMode: 'login',
+  otpPhone: '',
+  resetPhone: '',
   isAdminAuthenticated: sessionStorage.getItem('nayoms-admin-auth') === 'true',
   editingProductId: null
 };
-
-const ADMIN_PASSWORD = 'NAYOMS2026';
 
 function showToast(message) {
   const toast = document.getElementById('toast');
@@ -706,48 +748,17 @@ function showToast(message) {
   showToast.timeout = setTimeout(() => toast.classList.remove('show'), 2200);
 }
 
-function getStoredUsers() {
-  try {
-    return JSON.parse(localStorage.getItem('nayoms-users') || '[]');
-  } catch (error) {
-    return [];
-  }
-}
-
-function saveStoredUsers(users) {
-  localStorage.setItem('nayoms-users', JSON.stringify(users));
-}
-
 function normalizePhone(value) {
   const digits = (value || '').replace(/\D/g, '');
   if (!digits) return '';
-  if (digits.startsWith('233')) return `0${digits.slice(3)}`;
-  return digits.startsWith('0') ? digits : `0${digits}`;
-}
-
-function getStoredAuthUser() {
-  try {
-    return JSON.parse(localStorage.getItem('nayoms-current-user') || 'null');
-  } catch (error) {
-    return null;
-  }
-}
-
-function saveStoredAuthUser(user) {
-  if (!user) {
-    localStorage.removeItem('nayoms-current-user');
-    return;
-  }
-  localStorage.setItem('nayoms-current-user', JSON.stringify(user));
-}
-
-function clearStoredAuthUser() {
-  localStorage.removeItem('nayoms-current-user');
+  if (digits.startsWith('233') && digits.length === 12) return `+${digits}`;
+  if (digits.startsWith('0') && digits.length === 10) return `+233${digits.slice(1)}`;
+  if (digits.length === 9) return `+233${digits}`;
+  return '';
 }
 
 function getCurrentCartStorageKey() {
-  const authUser = state.currentUser || getStoredAuthUser();
-  const identity = authUser?.id || authUser?.phone || 'guest';
+  const identity = state.currentUser?.id || state.currentUser?.phone || 'guest';
   return `nayoms-cart-${identity}`;
 }
 
@@ -797,11 +808,6 @@ function restoreSavedCart(silent = false) {
   }
 }
 
-function getStoredUserByPhone(phone) {
-  const targetPhone = normalizePhone(phone);
-  return getStoredUsers().find((user) => normalizePhone(user.phone) === targetPhone);
-}
-
 async function apiRequest(path, options = {}) {
   const requestOptions = { ...options };
   if (requestOptions.body && typeof requestOptions.body === 'object' && !(requestOptions.body instanceof FormData)) {
@@ -815,7 +821,11 @@ async function apiRequest(path, options = {}) {
 
   const response = await fetch(path, requestOptions);
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'Request failed');
+  if (!response.ok) {
+    const error = new Error(data.error || 'Request failed');
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 
@@ -899,7 +909,7 @@ function renderProducts(filter = 'all') {
           </div>
           <div class="product-price-meta">
             ${product.isDiscounted ? '<span class="discount-badge">20% stock offer</span>' : ''}
-            <button class="add-cart-btn" onclick="addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})">Add</button>
+            <button class="add-cart-btn" onclick="addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})" ${product.status === 'Available' ? '' : 'disabled'}>${product.status === 'Available' ? 'Add' : 'Unavailable'}</button>
           </div>
         </div>
       </div>
@@ -931,6 +941,11 @@ function showPage(page) {
     openAdminAccess();
     return;
   }
+  if (page === 'orders' && !state.currentUser) {
+    showPage('account');
+    showToast('Sign in to view your orders');
+    return;
+  }
 
   document.querySelectorAll('.page').forEach((panel) => panel.classList.remove('active'));
   const target = document.getElementById(`page-${page}`);
@@ -939,6 +954,7 @@ function showPage(page) {
   document.querySelectorAll('.nav-btn').forEach((button) => button.classList.remove('active'));
   const navButton = document.getElementById(`nav-${page}`);
   if (navButton) navButton.classList.add('active');
+  if (page === 'orders') refreshOrders();
 }
 
 function openAdminAccess() {
@@ -954,24 +970,33 @@ function closeAdminAccess() {
   document.getElementById('admin-lock-overlay').classList.remove('open');
 }
 
-function submitAdminAccess() {
-  const passcode = document.getElementById('admin-passcode').value;
-  if (passcode === ADMIN_PASSWORD) {
+async function submitAdminAccess() {
+  const password = document.getElementById('admin-passcode').value;
+  try {
+    await apiRequest('/api/admin/login', { method: 'POST', body: { password } });
     state.isAdminAuthenticated = true;
     sessionStorage.setItem('nayoms-admin-auth', 'true');
     closeAdminAccess();
     showPage('admin');
+    await refreshOrders();
     showToast('Admin access granted');
-  } else {
-    showToast('Incorrect password');
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'Could not sign in as admin');
   }
 }
 
-function logoutAdmin() {
-  state.isAdminAuthenticated = false;
-  sessionStorage.removeItem('nayoms-admin-auth');
-  showToast('Admin access locked');
-  showPage('home');
+async function logoutAdmin() {
+  try {
+    await apiRequest('/api/auth/logout', { method: 'POST' });
+    state.isAdminAuthenticated = false;
+    sessionStorage.removeItem('nayoms-admin-auth');
+    showToast('Admin access locked');
+    showPage('home');
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'Could not lock admin access');
+  }
 }
 
 function openCart() {
@@ -1067,8 +1092,6 @@ function switchAuth(mode) {
   const registerTab = document.getElementById('auth-register-tab');
   if (loginTab) loginTab.classList.toggle('active', mode === 'login');
   if (registerTab) registerTab.classList.toggle('active', mode === 'register');
-  const otpSection = document.getElementById('otp-section');
-  if (otpSection) otpSection.style.display = 'none';
   showAuthForms();
 }
 
@@ -1076,20 +1099,25 @@ function showAuthForms() {
   const registerForm = document.getElementById('auth-register-form');
   const loginForm = document.getElementById('auth-login-form');
   const profileForm = document.getElementById('auth-profile-form');
-  if (!registerForm || !loginForm || !profileForm) return;
+  const resetForm = document.getElementById('auth-reset-form');
+  const authTabs = document.querySelector('.auth-tabs');
+  if (!registerForm || !loginForm || !profileForm || !resetForm) return;
 
   if (state.currentUser) {
     registerForm.style.display = 'none';
     loginForm.style.display = 'none';
+    resetForm.style.display = 'none';
+    if (authTabs) authTabs.style.display = 'none';
     profileForm.style.display = 'block';
     document.getElementById('profile-name-display').textContent = state.currentUser.name || 'Customer';
     document.getElementById('profile-phone-display').textContent = state.currentUser.phone || '-';
     document.getElementById('profile-address-display').textContent = state.currentUser.address || '-';
     document.getElementById('profile-avatar').textContent = (state.currentUser.name || 'U').charAt(0).toUpperCase();
   } else {
-    const showLogin = state.authMode === 'login';
-    registerForm.style.display = showLogin ? 'none' : 'block';
-    loginForm.style.display = showLogin ? 'block' : 'none';
+    if (authTabs) authTabs.style.display = state.authMode === 'forgot' ? 'none' : 'flex';
+    registerForm.style.display = state.authMode === 'register' ? 'block' : 'none';
+    loginForm.style.display = state.authMode === 'login' ? 'block' : 'none';
+    resetForm.style.display = state.authMode === 'forgot' ? 'block' : 'none';
     profileForm.style.display = 'none';
   }
 }
@@ -1098,72 +1126,136 @@ function showProfile() {
   showAuthForms();
 }
 
-function startRegister() {
+async function startRegister() {
   const name = document.getElementById('reg-name').value.trim();
   const phone = normalizePhone(document.getElementById('reg-phone').value);
   const address = document.getElementById('reg-address').value.trim();
+  const password = document.getElementById('reg-password').value;
 
-  if (!name || !phone) {
-    showToast('Please enter your name and phone number');
+  if (!name || !phone || password.length < 8) {
+    showToast('Enter your name, a valid phone number, and a password of at least 8 characters');
     return;
   }
 
-  const users = getStoredUsers();
-  const existing = getStoredUserByPhone(phone);
-  const profile = existing || {
-    id: `user-${Date.now()}`,
-    name,
-    phone,
-    address,
-    createdAt: new Date().toISOString()
-  };
-
-  if (!existing) {
-    users.push(profile);
-    saveStoredUsers(users);
+  try {
+    const result = await apiRequest('/api/auth/register/request-code', {
+      method: 'POST',
+      body: { name, phone, address, password }
+    });
+    state.otpPhone = phone;
+    document.getElementById('otp-section').style.display = 'block';
+    document.getElementById('reg-otp').focus();
+    showToast(result.developmentCode ? `Development OTP: ${result.developmentCode}` : 'Verification code sent by SMS');
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'Could not send verification code');
   }
-
-  state.currentUser = profile;
-  saveStoredAuthUser(profile);
-  restoreSavedCart(true);
-  showPage('account');
-  showProfile();
-  showToast(existing ? 'Welcome back!' : 'Account ready!');
 }
 
-function startLogin() {
+async function startLogin() {
   const phone = normalizePhone(document.getElementById('login-phone').value);
+  const password = document.getElementById('login-password').value;
 
+  if (!phone || !password) {
+    showToast('Please enter your phone number and password');
+    return;
+  }
+
+  try {
+    const result = await apiRequest('/api/auth/login', { method: 'POST', body: { phone, password } });
+    state.currentUser = result.user;
+    state.authMode = 'login';
+    restoreSavedCart(true);
+    showPage('account');
+    showProfile();
+    showToast(`Welcome back, ${result.user.name}!`);
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'Could not sign in');
+  }
+}
+
+async function confirmCode() {
+  const code = document.getElementById('reg-otp').value.trim();
+  if (!state.otpPhone || !/^\d{6}$/.test(code)) {
+    showToast('Enter the 6-digit verification code');
+    return;
+  }
+  try {
+    const result = await apiRequest('/api/auth/register/verify-code', {
+      method: 'POST',
+      body: { phone: state.otpPhone, code }
+    });
+    state.currentUser = result.user;
+    state.authMode = 'login';
+    state.otpPhone = '';
+    restoreSavedCart(true);
+    showPage('account');
+    showProfile();
+    showToast('Your account is verified and ready');
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'Could not verify the code');
+  }
+}
+
+async function startPasswordReset() {
+  const phone = normalizePhone(document.getElementById('reset-phone').value);
   if (!phone) {
-    showToast('Please enter your phone number');
+    showToast('Enter a valid Ghana phone number');
     return;
   }
+  try {
+    const result = await apiRequest('/api/auth/password/request-code', { method: 'POST', body: { phone } });
+    state.resetPhone = phone;
+    document.getElementById('reset-otp-section').style.display = 'block';
+    document.getElementById('reset-otp').focus();
+    showToast(result.developmentCode ? `Development OTP: ${result.developmentCode}` : result.message);
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'Could not send verification code');
+  }
+}
 
-  const existing = getStoredUserByPhone(phone);
-  if (!existing) {
-    showToast('No account found with that phone number');
+async function finishPasswordReset() {
+  const code = document.getElementById('reset-otp').value.trim();
+  const password = document.getElementById('reset-password').value;
+  if (!state.resetPhone || !/^\d{6}$/.test(code) || password.length < 8) {
+    showToast('Enter the 6-digit code and a password of at least 8 characters');
     return;
   }
-
-  state.currentUser = existing;
-  saveStoredAuthUser(existing);
-  restoreSavedCart(true);
-  showPage('account');
-  showProfile();
-  showToast(`Welcome back, ${existing.name}!`);
+  try {
+    await apiRequest('/api/auth/password/reset', {
+      method: 'POST',
+      body: { phone: state.resetPhone, code, password }
+    });
+    document.getElementById('login-phone').value = document.getElementById('reset-phone').value;
+    document.getElementById('login-password').value = '';
+    document.getElementById('reset-otp-section').style.display = 'none';
+    document.getElementById('reset-otp').value = '';
+    document.getElementById('reset-password').value = '';
+    state.resetPhone = '';
+    switchAuth('login');
+    showToast('Password changed. Sign in with your new password.');
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'Could not reset your password');
+  }
 }
 
-function confirmCode() {
-  startRegister();
-}
-
-function doLogout() {
-  state.currentUser = null;
-  clearStoredAuthUser();
-  state.authMode = 'login';
-  showPage('account');
-  showProfile();
-  showToast('Signed out');
+async function doLogout() {
+  try {
+    await apiRequest('/api/auth/logout', { method: 'POST' });
+    state.currentUser = null;
+    state.authMode = 'login';
+    state.orders = [];
+    showPage('account');
+    showProfile();
+    showToast('Signed out');
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'Could not sign out');
+  }
 }
 
 async function placeOrder(cartItems) {
@@ -1223,13 +1315,30 @@ function checkoutWhatsApp() {
 
 async function refreshOrders() {
   try {
-    const orders = await apiRequest('/api/orders');
+    const orders = state.isAdminAuthenticated
+      ? await apiRequest('/api/orders')
+      : state.currentUser ? await apiRequest('/api/my/orders') : [];
     state.orders = orders || [];
     renderOrders();
     renderAdminOrders();
     renderAdminStats();
   } catch (error) {
     console.error(error);
+    if (error.status === 401 && state.isAdminAuthenticated) {
+      state.isAdminAuthenticated = false;
+      sessionStorage.removeItem('nayoms-admin-auth');
+      showToast('Admin session expired. Please sign in again.');
+      showPage('home');
+      return;
+    }
+    if (error.status === 401 && state.currentUser) {
+      state.currentUser = null;
+      state.orders = [];
+      state.authMode = 'login';
+      showProfile();
+      showToast('Your session expired. Please sign in again.');
+      if (document.getElementById('page-orders').classList.contains('active')) showPage('account');
+    }
   }
 }
 
@@ -1254,7 +1363,7 @@ function renderOrders() {
       <div class="order-items-list">${(order.items || []).map((item) => `${item.product_name} × ${item.quantity}`).join(', ')}</div>
       <div class="order-footer">
         <div class="order-total">GHS ${Number(order.total_amount || 0).toLocaleString()}</div>
-        <button class="order-track-btn" onclick="showToast('Tracking updates will appear here')">Track</button>
+        <button class="order-track-btn" onclick="showToast('Current order status: ${order.status || 'Pending'}')">Track</button>
       </div>
     </div>
   `).join('');
@@ -1480,7 +1589,7 @@ function renderAdminStats() {
   container.innerHTML = `
     <div class="stat-card"><div class="stat-label">Products</div><div class="stat-value">${state.products.length}</div></div>
     <div class="stat-card"><div class="stat-label">Orders</div><div class="stat-value">${state.orders.length}</div></div>
-    <div class="stat-card"><div class="stat-label">Customers</div><div class="stat-value">${getStoredUsers().length}</div></div>
+    <div class="stat-card"><div class="stat-label">Customers</div><div class="stat-value">${new Set(state.orders.map((order) => order.user_id).filter(Boolean)).size}</div></div>
   `;
 }
 
@@ -1538,6 +1647,8 @@ window.startRegister = startRegister;
 window.confirmCode = confirmCode;
 window.doLogout = doLogout;
 window.startLogin = startLogin;
+window.startPasswordReset = startPasswordReset;
+window.finishPasswordReset = finishPasswordReset;
 window.addProduct = addProduct;
 window.editProduct = editProduct;
 window.cancelProductEdit = cancelProductEdit;
@@ -1550,26 +1661,37 @@ window.refreshOrders = refreshOrders;
 window.updateOrderStatus = updateOrderStatus;
 window.showToast = showToast;
 
-function restoreSavedSession() {
-  const savedUser = getStoredAuthUser();
-  if (!savedUser) return false;
-
-  const existing = getStoredUserByPhone(savedUser.phone || '');
-  if (!existing) {
-    clearStoredAuthUser();
-    return false;
-  }
-
-  state.currentUser = existing;
-  state.authMode = 'login';
-  showProfile();
-  return true;
-}
-
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
   updateCartCount();
   renderCart();
-  const restored = restoreSavedSession();
+  if (state.isAdminAuthenticated) {
+    try {
+      const response = await fetch('/api/admin/me');
+      if (!response.ok) {
+        state.isAdminAuthenticated = false;
+        sessionStorage.removeItem('nayoms-admin-auth');
+      }
+    } catch (error) {
+      console.error(error);
+      state.isAdminAuthenticated = false;
+      sessionStorage.removeItem('nayoms-admin-auth');
+      showToast('Could not check admin sign-in status');
+    }
+  }
+  let restored = false;
+  try {
+    const response = await fetch('/api/auth/me');
+    if (response.ok) {
+      const result = await response.json();
+      state.currentUser = result.user;
+      restored = true;
+    } else if (response.status !== 401) {
+      throw new Error('Could not restore your account session');
+    }
+  } catch (error) {
+    console.error(error);
+    showToast('Could not check your sign-in status');
+  }
   restoreSavedCart(true);
   showProfile();
   updateNotifyPreview();
